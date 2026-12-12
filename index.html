@@ -171,7 +171,7 @@
 <body class="flex flex-col h-screen overflow-hidden">
 
   <!-- ==================== HEADER ==================== -->
-  <header class="bg-white border-b border-stone-200/80 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0 shadow-xs">
+  <header id="app-header" class="bg-white border-b border-stone-200/80 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0 shadow-xs transition-all duration-200">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-sm shrink-0">
         <i data-lucide="compass" class="w-5 h-5"></i>
@@ -198,25 +198,10 @@
         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-cream border border-stone-200 text-stone-700">
           <i data-lucide="bed-double" class="w-3.5 h-3.5 text-sage"></i> 4 Prenotazioni
         </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sage-light text-sage-dark border border-sage/20">
-          <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Totale: €2.143,02
+        <span id="header-total-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sage-light text-sage-dark border border-sage/20">
+          <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Totale: €2.196,02
         </span>
       </div>
-
-      <a href="https://drive.google.com/drive/folders/1fUGsxresN9iHio9Q9qzJ6NaJx4cZJHAB"
-         target="_blank"
-         rel="noopener noreferrer"
-         class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-cream hover:bg-stone-200/70 text-charcoal border border-stone-200 transition">
-        <i data-lucide="folder-open" class="w-3.5 h-3.5 text-terracotta"></i>
-        <span class="hidden sm:inline">Cartella Drive</span>
-      </a>
-
-      <button onclick="downloadFullWebAppHTML()"
-              title="Scarica il file HTML completo da pubblicare online (es. Netlify Drop / Tiiny.host)"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sage-light hover:bg-sage/20 text-sage-dark border border-sage/30 transition cursor-pointer">
-        <i data-lucide="globe" class="w-3.5 h-3.5 text-sage"></i>
-        <span class="hidden sm:inline">Scarica Sito (.html)</span>
-      </button>
 
       <button onclick="downloadItineraryHTML()"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-cream hover:bg-stone-200/70 text-charcoal border border-stone-200 transition cursor-pointer">
@@ -232,17 +217,23 @@
     </div>
   </header>
 
-  <!-- ==================== MOBILE VIEW SWITCHER ==================== -->
-  <div class="md:hidden flex border-b border-stone-200 bg-white px-4 py-2 gap-2 shrink-0">
+  <!-- ==================== MOBILE TOP BAR (View Switcher + Quick Filter Reopen) ==================== -->
+  <div id="mobile-top-bar" class="md:hidden flex items-center border-b border-stone-200 bg-white/95 backdrop-blur-xs px-3 py-2 gap-1.5 shrink-0 z-30 shadow-2xs">
     <button id="btn-mobile-list" onclick="setMobileView('list')"
-            class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#B84A27] text-white transition cursor-pointer">
-      <i data-lucide="list" class="w-4 h-4"></i>
-      <span>Elenco Tappe (<span id="mobile-count">51</span>)</span>
+            class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#B84A27] text-white transition cursor-pointer">
+      <i data-lucide="list" class="w-3.5 h-3.5"></i>
+      <span>Elenco (<span id="mobile-count">51</span>)</span>
     </button>
     <button id="btn-mobile-map" onclick="setMobileView('map')"
-            class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#FAF7F2] text-stone-800 border border-stone-300 transition cursor-pointer">
-      <i data-lucide="map" class="w-4 h-4 text-[#B84A27]"></i>
-      <span>Mappa Interattiva</span>
+            class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#FAF7F2] text-stone-800 border border-stone-300 transition cursor-pointer">
+      <i data-lucide="map" class="w-3.5 h-3.5 text-[#B84A27]"></i>
+      <span>Mappa</span>
+    </button>
+    <button id="btn-mobile-show-filters" onclick="toggleMobileFilterDrawer()"
+            class="hidden py-1.5 px-2.5 rounded-xl text-xs font-bold items-center justify-center gap-1 bg-terracotta-light text-terracotta border border-terracotta/30 shrink-0 transition cursor-pointer">
+      <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+      <span>Filtri</span>
+      <span id="mobile-bar-filter-dot" class="hidden w-2 h-2 rounded-full bg-terracotta"></span>
     </button>
   </div>
 
@@ -250,10 +241,23 @@
   <main class="flex-1 flex overflow-hidden relative min-h-0">
 
     <!-- LEFT SIDEBAR: Filters & Scrollable Cards -->
-    <aside id="sidebar-panel" class="w-full md:w-[40%] lg:w-[34%] xl:w-[30%] bg-cream border-r border-stone-200/90 flex flex-col h-full min-h-0 z-20">
+    <aside id="sidebar-panel" class="w-full md:w-[40%] lg:w-[34%] xl:w-[30%] bg-cream border-r border-stone-200/90 flex flex-col h-full min-h-0 z-20 relative">
 
-      <!-- Search & Quick Filters (Compact & Collapsible on Mobile) -->
-      <div class="p-2.5 md:p-3.5 bg-white border-b border-stone-200/80 space-y-2 shrink-0">
+      <!-- Search & Quick Filters (Auto-hides on mobile scroll down, re-openable in place) -->
+      <div id="filters-drawer" class="p-2.5 md:p-3.5 bg-white border-b border-stone-200/80 space-y-2 shrink-0 z-20 transition-all duration-200">
+        <!-- Mobile Overlay Header (visible when reopened while scrolled) -->
+        <div id="mobile-drawer-close-bar" class="hidden md:hidden items-center justify-between pb-1.5 border-b border-stone-100">
+          <span class="text-xs font-bold text-charcoal flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-terracotta"></i>
+            <span>Filtra Itinerario</span>
+          </span>
+          <button onclick="collapseMobileFilterDrawer()"
+                  class="px-2.5 py-1 rounded-lg bg-cream hover:bg-stone-200 text-xs font-bold text-charcoal border border-stone-200 flex items-center gap-1 cursor-pointer">
+            <span>Chiudi</span>
+            <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
         <!-- Browse Mode Switcher + Mobile Filter Drawer Toggle -->
         <div class="flex items-center gap-1.5">
           <div class="flex-1 grid grid-cols-2 gap-1 p-1 rounded-xl bg-cream border border-stone-200/90 text-xs font-bold">
@@ -272,8 +276,8 @@
           <!-- Collapsible Filter Button (Mobile Only) -->
           <button id="mobile-filters-toggle" onclick="toggleMobileFilters()"
                   class="md:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-cream border border-stone-200 text-xs font-bold text-charcoal shrink-0 cursor-pointer">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-terracotta"></i>
-            <span>Filtri</span>
+            <i data-lucide="search" class="w-3.5 h-3.5 text-terracotta"></i>
+            <span>Altro</span>
             <span id="active-filter-dot" class="hidden w-2 h-2 rounded-full bg-terracotta"></span>
           </button>
         </div>
@@ -288,35 +292,38 @@
           <!-- Populated by JS -->
         </div>
 
-        <!-- Collapsible Extra Filters (Hidden by default on mobile to maximize list height, always visible on md+) -->
-        <div id="collapsible-filters" class="hidden md:block space-y-2 pt-1 border-t border-stone-100 md:border-t-0 md:pt-0">
-          <!-- Search Input -->
+        <!-- Collapsible Extra Filters (Search, Status, Bookings) -->
+        <div id="collapsible-filters" class="hidden md:block space-y-2 pt-1.5 border-t border-stone-100">
+          <!-- Search Bar -->
           <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="search-input"
                    type="text"
-                   placeholder="Cerca monumento, hotel, indirizzo..."
                    oninput="applyFilters()"
-                   class="w-full pl-9 pr-8 py-1.5 md:py-2 bg-cream border border-stone-200 rounded-xl text-xs text-charcoal placeholder-stone-400 focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 transition" />
-            <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-charcoal">
+                   placeholder="Cerca monumento, piazza, hotel..."
+                   class="w-full pl-8 pr-8 py-1.5 rounded-xl bg-cream border border-stone-200 text-xs text-charcoal placeholder:text-stone-400 focus:outline-none focus:border-terracotta transition" />
+            <button id="clear-search" onclick="clearSearch()"
+                    class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-charcoal cursor-pointer">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>
           </div>
 
-          <!-- Status & Category Segmented Toggles -->
-          <div class="flex items-center justify-between gap-2">
-            <div class="inline-flex rounded-xl bg-cream p-1 border border-stone-200/80 text-[11px] font-semibold">
-              <button id="status-all" onclick="setStatusFilter('all')" class="px-2.5 py-1 rounded-lg bg-white text-charcoal shadow-2xs transition cursor-pointer">
+          <!-- Status & Bookings Filter Row -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="inline-flex p-0.5 rounded-xl bg-cream border border-stone-200 text-[11px] font-semibold">
+              <button id="status-all" onclick="setStatusFilter('all')"
+                      class="px-2.5 py-1 rounded-lg bg-white text-charcoal shadow-2xs transition cursor-pointer">
                 Tutte (<span id="count-all">51</span>)
               </button>
-              <button id="status-visited" onclick="setStatusFilter('visited')" class="px-2.5 py-1 rounded-lg text-stone-600 hover:text-charcoal transition cursor-pointer">
-                Visitate (<span id="count-visited">41</span>)
+              <button id="status-visited" onclick="setStatusFilter('visited')"
+                      class="px-2.5 py-1 rounded-lg text-stone-600 hover:text-charcoal transition cursor-pointer">
+                Visitate (<span id="count-visited">36</span>)
               </button>
             </div>
 
             <button id="toggle-bookings" onclick="toggleBookingsOnly()"
                     class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-stone-200 bg-cream text-stone-700 hover:border-sage transition cursor-pointer">
-              <i data-lucide="key-round" class="w-3 h-3 text-sage"></i>
+              <i data-lucide="bed-double" class="w-3.5 h-3.5 text-sage"></i>
               <span>Hotel & Parcheggi</span>
             </button>
           </div>
@@ -345,7 +352,7 @@
       </div>
 
       <!-- Scrollable List of Cards -->
-      <div id="places-list" class="flex-1 overflow-y-auto p-3 space-y-2.5">
+      <div id="places-list" class="flex-1 overflow-y-auto px-3 pb-3 pt-0 space-y-2.5">
         <!-- Cards rendered by JS -->
       </div>
     </aside>
@@ -461,7 +468,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="p-3.5 rounded-2xl bg-terracotta-light/70 border border-terracotta/20">
             <div class="text-[11px] font-semibold text-terracotta uppercase">Totale Viaggio</div>
-            <div class="font-serif text-xl font-bold text-charcoal mt-0.5">€2.143,02</div>
+            <div id="kpi-total-trip" class="font-serif text-xl font-bold text-charcoal mt-0.5">€2.143,02</div>
             <div class="text-[11px] text-stone-600 mt-0.5">8 giorni · 2 persone</div>
           </div>
           <div class="p-3.5 rounded-2xl bg-sage-light/80 border border-sage/20">
@@ -470,9 +477,9 @@
             <div class="text-[11px] text-stone-600 mt-0.5">3 Hotel + ZTL Firenze</div>
           </div>
           <div class="p-3.5 rounded-2xl bg-cream border border-stone-200">
-            <div class="text-[11px] font-semibold text-stone-500 uppercase">Musei Pre-partenza</div>
-            <div class="font-serif text-xl font-bold text-charcoal mt-0.5">€116,80</div>
-            <div class="text-[11px] text-stone-600 mt-0.5">Pass Uffizi, Duomo, Leo</div>
+            <div class="text-[11px] font-semibold text-stone-500 uppercase">Musei & Ingressi</div>
+            <div id="kpi-tickets-total" class="font-serif text-xl font-bold text-charcoal mt-0.5">€116,80</div>
+            <div id="kpi-tickets-sub" class="text-[11px] text-stone-600 mt-0.5">Calcolato sulle visite</div>
           </div>
           <div class="p-3.5 rounded-2xl bg-cream border border-stone-200">
             <div class="text-[11px] font-semibold text-stone-500 uppercase">Spese in Loco</div>
@@ -484,42 +491,17 @@
         <!-- Detailed Expense Breakdown -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-cream/60 rounded-2xl p-4 border border-stone-200/80 space-y-2.5">
-            <h3 class="font-bold text-sm text-charcoal flex items-center gap-2">
-              <i data-lucide="receipt" class="w-4 h-4 text-terracotta"></i> Dettaglio Voci di Spesa
-            </h3>
-            <ul class="space-y-2 text-xs">
-              <li class="flex justify-between py-1 border-b border-stone-200/70">
-                <span class="text-stone-700">Alloggi (Volterra, Siena, Firenze)</span>
-                <span class="font-semibold text-charcoal">€514,43</span>
-              </li>
-              <li class="flex justify-between py-1 border-b border-stone-200/70">
-                <span class="text-stone-700">Parcheggio Firenze (Garage Centrale)</span>
-                <span class="font-semibold text-charcoal">€100,00</span>
-              </li>
-              <li class="flex justify-between py-1 border-b border-stone-200/70">
-                <span class="text-stone-700">Pass Brunelleschi (Firenze)</span>
-                <span class="font-semibold text-charcoal">€60,00</span>
-              </li>
-              <li class="flex justify-between py-1 border-b border-stone-200/70">
-                <span class="text-stone-700">Passepartout 5gg (Uffizi, Pitti, Boboli)</span>
-                <span class="font-semibold text-charcoal">€36,00</span>
-              </li>
-              <li class="flex justify-between py-1 border-b border-stone-200/70">
-                <span class="text-stone-700">Museo Leonardo da Vinci</span>
-                <span class="font-semibold text-charcoal">€20,80</span>
-              </li>
-              <li class="flex justify-between py-1 border-b border-stone-200/70">
-                <span class="text-stone-700">Carta cointestata (spese in loco)</span>
-                <span class="font-semibold text-charcoal">€896,79</span>
-              </li>
-              <li class="flex justify-between py-1 border-b border-stone-200/70">
-                <span class="text-stone-700">Contanti in loco (€300 + €20 Laura)</span>
-                <span class="font-semibold text-charcoal">€320,00</span>
-              </li>
-              <li class="flex justify-between py-1">
-                <span class="text-stone-700">Cena San Quirico d'Orcia</span>
-                <span class="font-semibold text-charcoal">€195,00</span>
-              </li>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-charcoal flex items-center gap-2">
+                <i data-lucide="receipt" class="w-4 h-4 text-terracotta"></i> Dettaglio Voci di Spesa
+              </h3>
+              <button onclick="resetVisitedState()"
+                      class="text-[11px] font-semibold text-terracotta hover:underline cursor-pointer">
+                Ripristina originali
+              </button>
+            </div>
+            <ul id="expense-breakdown-list" class="space-y-2 text-xs">
+              <!-- Dynamically recalculated -->
             </ul>
           </div>
 
@@ -666,7 +648,7 @@
         address: 'Via Francesco da Volterra 2, 56048 Volterra PI',
         phone: '348 7917090',
         coords: [43.4018, 10.8596],
-        driveUrl: 'https://drive.google.com/file/d/1P6TgQ13DxD9PZw1ztKttqhneaVaaNiMz/view?usp=drivesdk',
+        receiptUrl: 'allegati/2024.11.09_-_hotel_volterra.pdf',
         receiptFile: '2024.11.09_-_hotel_volterra.pdf',
         notes: 'Pernottamento prima notte dopo la tappa a Pisa. Posizione centrale a due passi da Piazza dei Priori.'
       },
@@ -681,7 +663,7 @@
         address: 'Via Montanini 28, 53100 Siena SI',
         phone: '0577 44321',
         coords: [43.3219, 11.3292],
-        driveUrl: 'https://drive.google.com/file/d/16IL5G_prqTcM4DMXTRQ0036WTo-2PPTd/view?usp=drivesdk',
+        receiptUrl: 'allegati/2024.11.10_-_hotel_siena.pdf',
         receiptFile: '2024.11.10_-_hotel_siena.pdf',
         notes: 'Base per 3 notti per la visita di Siena e l’escursione giornaliera in Val d’Orcia.'
       },
@@ -696,7 +678,7 @@
         address: 'Via della Vigna Nuova, 50123 Firenze FI',
         phone: '351 8952620',
         coords: [43.7712, 11.2497],
-        driveUrl: 'https://drive.google.com/file/d/1sqfNDb2KHhGK2dWRO6gCObWy6Mt4Di_Q/view?usp=drivesdk',
+        receiptUrl: 'allegati/2024.11.13_-_hotel_firenze.pdf',
         receiptFile: '2024.11.13_-_hotel_firenze.pdf',
         notes: 'Struttura in pieno centro storico a Firenze, comodissima per raggiungere a piedi il Duomo, gli Uffizi e Ponte Vecchio.'
       },
@@ -711,7 +693,7 @@
         address: 'Via dei Fossi, 50R, 50123 Firenze FI',
         phone: '+39 055 2382175',
         coords: [43.772034, 11.248668],
-        driveUrl: 'https://drive.google.com/file/d/19QT-rD12eO008YHLvtXpZxNo5pirx73E/view?usp=drivesdk',
+        receiptUrl: 'allegati/2024.11.13_-_parcheggio_garage_centrale.pdf',
         receiptFile: '2024.11.13_-_parcheggio_garage_centrale.pdf',
         notes: 'Cod. Prenotazione MyParking: 3915331 | Veicolo: Peugeot 208 (Targa EV640BR) | Orario 07:00-00:00 | Autorizzazione ZTL €1/passaggio.'
       },
@@ -751,11 +733,12 @@
         category: 'Attrazione',
         dateSlot: '10/11/2024 · 09:30–10:00',
         cost: '€31,00 (Volterra Card)',
-        visited: true,
+        visited: false,
+        freePartOnly: true,
         address: 'Piazza dei Priori, 20, 56048 Volterra PI',
         url: 'https://www.vivaticket.com/it/ticket/palazzo-dei-priori/231556',
         coords: [43.4017, 10.8584],
-        notes: 'Il più antico palazzo comunale della Toscana. Accesso incluso nella Volterra Card.'
+        notes: 'Il più antico palazzo comunale della Toscana. Visitata solo la parte esterna/gratuita — biglietto non acquistato.'
       },
       {
         id: 'poi-4',
@@ -764,10 +747,11 @@
         category: 'Attrazione',
         dateSlot: '10/11/2024 · 10:00–10:45',
         cost: '€22,00',
-        visited: true,
+        visited: false,
+        freePartOnly: true,
         address: 'Piazza S. Giovanni, 56048 Volterra PI',
         coords: [43.4024, 10.8587],
-        notes: 'Cattedrale romanica con soffitto a cassettoni riccamente decorato e opere d’arte sacra.'
+        notes: 'Cattedrale romanica in Piazza San Giovanni. Visitata solo la parte gratuita — biglietto non acquistato.'
       },
       {
         id: 'poi-5',
@@ -776,10 +760,11 @@
         category: 'Attrazione',
         dateSlot: '10/11/2024 · 10:45–11:15',
         cost: '€31,00 (Volterra Card)',
-        visited: true,
+        visited: false,
+        freePartOnly: true,
         address: 'Via Don Giovanni Minzoni, 15, 56048 Volterra PI',
         coords: [43.4005, 10.8648],
-        notes: 'Celebre per la collezione di urne cinerarie etrusche e la statuetta votiva "Ombra della Sera".'
+        notes: 'Celebre per le urne cinerarie etrusche e l’"Ombra della Sera". Visitata solo l’area esterna — biglietto non acquistato.'
       },
       {
         id: 'poi-6',
@@ -800,10 +785,11 @@
         category: 'Attrazione',
         dateSlot: '10/11/2024 · 11:45–12:30',
         cost: '€31,00 (Volterra Card)',
-        visited: true,
+        visited: false,
+        freePartOnly: true,
         address: 'Piazza Caduti nei Lager Nazisti, 56048 Volterra PI',
         coords: [43.4036, 10.8602],
-        notes: 'Area archeologica di epoca augustea perfettamente conservata ai piedi delle mura medievali.'
+        notes: 'Area archeologica di epoca augustea ammirata dall’alto delle mura (parte gratuita) — biglietto non acquistato.'
       },
 
       // --- SAN GIMIGNANO (6) ---
@@ -851,11 +837,12 @@
         category: 'Attrazione',
         dateSlot: '10/11/2024 · 16:15–16:45',
         cost: '€5,00',
-        visited: true,
+        visited: false,
+        freePartOnly: true,
         address: 'Piazza delle Erbe, 53037 San Gimignano SI',
         url: 'http://www.duomosangimignano.it/orari.htm',
         coords: [43.4679, 11.0427],
-        notes: 'Famosa per i cicli di affreschi trecenteschi dell’Antico e Nuovo Testamento lungo le navate.'
+        notes: 'Famosa per i cicli di affreschi trecenteschi. Visitata solo la parte esterna/gratuita — biglietto non acquistato.'
       },
       {
         id: 'poi-12',
@@ -1262,11 +1249,11 @@
         city: 'Firenze',
         category: 'Attrazione',
         dateSlot: '16/11/2024 · 11:45–13:00',
-        cost: '€30,00 (pranzo/acquisti)',
+        cost: '€30,00 (spese in loco)',
         visited: true,
         address: 'Piazza del Mercato Centrale, 50123 Firenze FI',
         coords: [43.7766, 11.2533],
-        notes: 'Sosta gastronomica prima della partenza per Merano.'
+        notes: 'Sosta gastronomica prima della partenza per Merano (importo già incluso nelle spese in loco).'
       },
       {
         id: 'poi-44',
@@ -1321,6 +1308,211 @@
         notes: 'Sagrestia Nuova di Michelangelo e Cappella dei Principi (non visitato).'
       }
     ];
+
+    // Snapshot of initial visited states for reset & persistence
+    const DEFAULT_VISITED_MAP = Object.fromEntries(PLACES_DATA.map(p => [p.id, p.visited]));
+    const STORAGE_KEY = 'toscana_2024_visited_overrides_v1';
+
+    function loadSavedVisitedStates() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        PLACES_DATA.forEach(item => {
+          if (typeof saved[item.id] === 'boolean') {
+            item.visited = saved[item.id];
+          }
+        });
+      } catch (e) {
+        console.warn('Impossibile leggere lo stato salvato:', e);
+      }
+    }
+
+    function saveVisitedStates() {
+      try {
+        const map = Object.fromEntries(PLACES_DATA.map(p => [p.id, p.visited]));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {
+        console.warn('Impossibile salvare lo stato:', e);
+      }
+    }
+
+    function formatEuro(val) {
+      return '€' + val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Parse numeric ticket price & handle shared cumulative passes (counted once if >= 1 item in pass is visited)
+    function calculateDynamicBudget() {
+      const fixedLodging = 514.43; // Volterra €71.50 + Siena €164.73 + Firenze €278.20
+      const fixedParking = 100.00; // Garage Centrale Firenze
+      const fixedOnSite = 896.79 + 300.00 + 195.00 + 20.00; // €1411.79
+
+      const passGroups = {
+        'Volterra Card': { price: 31.00, label: 'Volterra Card (Palazzo Priori, Guarnacci, Teatro)', active: false },
+        'OPA Si Pass': { price: 21.00, label: 'OPA Si Pass Siena (Duomo, Battistero, Museo — 1 biglietto cumulativo)', active: false },
+        'Pass Brunelleschi': { price: 60.00, label: 'Pass Brunelleschi Firenze (Cupola, Battistero, Museo, S. Reparata — 1 pass)', active: false },
+        'Passepartout 5gg': { price: 36.00, label: 'Passepartout 5gg Firenze (Uffizi, Pitti, Boboli — 1 pass)', active: false }
+      };
+
+      const singleTickets = [];
+
+      PLACES_DATA.forEach(item => {
+        if (!item.visited) return;
+        if (item.category === 'Alloggio' || item.category === 'Parcheggio') return;
+
+        const c = item.cost || '';
+        // Exclude food/in-loco items already accounted in fixedOnSite
+        if (c.includes('spese in loco') || c.includes('pranzo')) return;
+
+        let matchedPass = null;
+        for (const key of Object.keys(passGroups)) {
+          if (c.includes(key)) {
+            matchedPass = key;
+            break;
+          }
+        }
+
+        if (matchedPass) {
+          passGroups[matchedPass].active = true;
+        } else {
+          const numMatch = c.match(/€\s*([0-9]+(?:[.,][0-9]+)?)/);
+          if (numMatch) {
+            const amount = parseFloat(numMatch[1].replace(',', '.'));
+            if (amount > 0) {
+              singleTickets.push({ name: item.name, city: item.city, amount });
+            }
+          }
+        }
+      });
+
+      const activePasses = Object.values(passGroups).filter(p => p.active);
+      const passesTotal = activePasses.reduce((acc, p) => acc + p.price, 0);
+      const singlesTotal = singleTickets.reduce((acc, t) => acc + t.amount, 0);
+      const ticketsTotal = passesTotal + singlesTotal;
+      const grandTotal = fixedLodging + fixedParking + ticketsTotal + fixedOnSite;
+
+      return {
+        fixedLodging,
+        fixedParking,
+        fixedOnSite,
+        activePasses,
+        singleTickets,
+        ticketsTotal,
+        grandTotal
+      };
+    }
+
+    // Helper to display strikethrough cost + "biglietto non acquistato" when paid item is excluded
+    function hasPaidTicket(costStr) {
+      if (!costStr) return false;
+      const m = costStr.match(/€\s*([0-9]+(?:[.,][0-9]+)?)/);
+      return m ? parseFloat(m[1].replace(',', '.')) > 0 : false;
+    }
+
+    function formatCostDisplay(item, compact = false) {
+      if (!item.visited && hasPaidTicket(item.cost)) {
+        return compact
+          ? `<span class="line-through text-stone-400 mr-1">${item.cost}</span><span class="text-[10px] font-bold text-amber-800 bg-amber-100/90 border border-amber-300 px-1.5 py-0.5 rounded">Biglietto non acquistato</span>`
+          : `<span class="line-through text-stone-400 mr-1.5">${item.cost}</span><span class="inline-block text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md">Biglietto non acquistato</span>`;
+      }
+      return `<span class="font-semibold text-charcoal">${item.cost}</span>`;
+    }
+
+    function updateBudgetUI() {
+      const b = calculateDynamicBudget();
+
+      const headerBadge = document.getElementById('header-total-badge');
+      if (headerBadge) {
+        headerBadge.innerHTML = `<i data-lucide="wallet" class="w-3.5 h-3.5"></i> Totale: ${formatEuro(b.grandTotal)}`;
+      }
+
+      const kpiTotal = document.getElementById('kpi-total-trip');
+      if (kpiTotal) kpiTotal.textContent = formatEuro(b.grandTotal);
+
+      const kpiTickets = document.getElementById('kpi-tickets-total');
+      if (kpiTickets) kpiTickets.textContent = formatEuro(b.ticketsTotal);
+
+      const kpiSub = document.getElementById('kpi-tickets-sub');
+      if (kpiSub) {
+        const count = b.activePasses.length + b.singleTickets.length;
+        kpiSub.textContent = count === 1 ? '1 biglietto/pass attivo' : `${count} biglietti/pass attivi`;
+      }
+
+      const listEl = document.getElementById('expense-breakdown-list');
+      if (listEl) {
+        const passRows = b.activePasses.map(p => `
+          <li class="flex justify-between py-1 border-b border-stone-200/70">
+            <span class="text-stone-700">${p.label}</span>
+            <span class="font-semibold text-charcoal">${formatEuro(p.price)}</span>
+          </li>
+        `).join('');
+
+        const singleRows = b.singleTickets.map(t => `
+          <li class="flex justify-between py-1 border-b border-stone-200/70">
+            <span class="text-stone-700">${t.name} <span class="text-stone-400">(${t.city})</span></span>
+            <span class="font-semibold text-charcoal">${formatEuro(t.amount)}</span>
+          </li>
+        `).join('');
+
+        listEl.innerHTML = `
+          <li class="flex justify-between py-1 border-b border-stone-200/70">
+            <span class="text-stone-700">Alloggi (Volterra, Siena, Firenze)</span>
+            <span class="font-semibold text-charcoal">${formatEuro(b.fixedLodging)}</span>
+          </li>
+          <li class="flex justify-between py-1 border-b border-stone-200/70">
+            <span class="text-stone-700">Parcheggio Firenze (Garage Centrale)</span>
+            <span class="font-semibold text-charcoal">${formatEuro(b.fixedParking)}</span>
+          </li>
+          ${passRows}
+          ${singleRows}
+          <li class="flex justify-between py-1 border-b border-stone-200/70">
+            <span class="text-stone-700">Carta cointestata (spese in loco)</span>
+            <span class="font-semibold text-charcoal">€896,79</span>
+          </li>
+          <li class="flex justify-between py-1 border-b border-stone-200/70">
+            <span class="text-stone-700">Contanti in loco (€300 + €20 Laura)</span>
+            <span class="font-semibold text-charcoal">€320,00</span>
+          </li>
+          <li class="flex justify-between py-1">
+            <span class="text-stone-700">Cena San Quirico d'Orcia</span>
+            <span class="font-semibold text-charcoal">€195,00</span>
+          </li>
+        `;
+      }
+    }
+
+    function toggleVisited(id, evt) {
+      if (evt) evt.stopPropagation();
+      const item = PLACES_DATA.find(p => p.id === id);
+      if (!item) return;
+
+      item.visited = !item.visited;
+      saveVisitedStates();
+      updateBudgetUI();
+      renderAll();
+
+      // Re-open popup on map if it was active
+      if (markerRefs[id] && map && map.hasLayer(markerRefs[id])) {
+        markerRefs[id].setPopupContent(buildPopupHTML(item));
+      }
+
+      // Refresh detail modal if open
+      const modal = document.getElementById('detail-modal');
+      if (modal && !modal.classList.contains('hidden') && state.activeId === id) {
+        openDetailModal(id);
+      }
+    }
+
+    function resetVisitedState() {
+      PLACES_DATA.forEach(item => {
+        if (typeof DEFAULT_VISITED_MAP[item.id] === 'boolean') {
+          item.visited = DEFAULT_VISITED_MAP[item.id];
+        }
+      });
+      localStorage.removeItem(STORAGE_KEY);
+      updateBudgetUI();
+      renderAll();
+    }
 
     const CITIES = ['Tutte', 'Pisa', 'Volterra', 'San Gimignano', 'Siena', "Val d'Orcia", 'Firenze'];
 
@@ -1500,16 +1692,22 @@
       const meta = getCategoryMeta(item.category);
       return `
         <div class="p-4 bg-cream/60">
-          <div class="flex items-center gap-1.5 flex-wrap pr-6 mb-1.5">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${meta.badgeBg} ${meta.badgeText}">
-              ${item.category}
-            </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-stone-200 text-stone-700">
-              ${item.city}
-            </span>
-            ${item.visited
-              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">✓ Visitato</span>`
-              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-200 text-stone-700">In lista</span>`}
+          <div class="flex items-center justify-between gap-1.5 flex-wrap pr-6 mb-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${meta.badgeBg} ${meta.badgeText}">
+                ${item.category}
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-stone-200 text-stone-700">
+                ${item.city}
+              </span>
+            </div>
+            <button onclick="toggleVisited('${item.id}', event)"
+                    title="Clicca per cambiare stato Visitato / Non visitato"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${item.visited
+                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
+                      : 'bg-stone-200 text-stone-700 border-stone-300 hover:bg-stone-300'}">
+              ${item.visited ? '✓ Visitato' : '○ Non visitato'}
+            </button>
           </div>
 
           <h3 class="font-serif font-bold text-base text-charcoal leading-snug mb-2">
@@ -1523,26 +1721,25 @@
             </div>
             <div class="flex items-start gap-2">
               <span class="text-stone-400 shrink-0">💶 Costo:</span>
-              <span class="font-bold text-terracotta">${item.cost}</span>
+              <span>${formatCostDisplay(item, true)}</span>
             </div>
             <div class="flex items-start gap-2">
               <span class="text-stone-400 shrink-0">📍 Indirizzo:</span>
               <span class="text-stone-600">${item.address}</span>
             </div>
-            ${item.receiptFile ? `
-              <div class="flex items-center gap-2">
-                <span class="text-stone-400 shrink-0">🎫 File:</span>
-                <span class="text-[10px] font-mono bg-white px-1.5 py-0.5 rounded border border-stone-200 truncate">${item.receiptFile}</span>
+            ${!item.visited && hasPaidTicket(item.cost) ? `
+              <div class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900">
+                ℹ️ Visitata solo la parte gratuita — biglietto non acquistato.
               </div>
             ` : ''}
           </div>
 
           <div class="space-y-2">
-            ${item.driveUrl ? `
-              <a href="${item.driveUrl}" target="_blank" rel="noopener noreferrer"
+            ${item.receiptUrl ? `
+              <a href="${item.receiptUrl}" target="_blank" rel="noopener noreferrer"
                  style="background-color:#2E5A3C;color:#FFFFFF;"
                  class="btn-receipt w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs hover:opacity-95 transition">
-                <span>📄 Apri Ricevuta PDF (Drive)</span>
+                <span>📄 Apri Ricevuta PDF</span>
               </a>
             ` : ''}
             <button onclick="openDetailModal('${item.id}')"
@@ -1652,13 +1849,25 @@
     function buildCardHTML(item, stepNumber = null) {
       const meta = getCategoryMeta(item.category);
       const isSelected = state.activeId === item.id;
+      const isUnpaidPartial = !item.visited && hasPaidTicket(item.cost);
       const borderClass = isSelected
         ? 'border-terracotta ring-2 ring-terracotta/20 bg-white'
-        : 'border-stone-200/90 hover:border-terracotta/50 bg-white';
+        : (item.visited
+            ? 'border-stone-200/90 hover:border-terracotta/50 bg-white'
+            : (isUnpaidPartial ? 'border-amber-200/90 bg-white/95 hover:border-amber-400' : 'border-stone-200/70 bg-white/80 opacity-85 hover:opacity-100'));
 
       const stepPill = stepNumber !== null
         ? `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-charcoal text-white shrink-0">#${stepNumber}${item.timeLabel ? ' · ' + item.timeLabel : ''}</span>`
         : '';
+
+      const statusBtnLabel = item.visited
+        ? '✓ Visitato'
+        : (isUnpaidPartial ? '○ Solo parte gratuita' : '○ Non visitato');
+      const statusBtnClass = item.visited
+        ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+        : (isUnpaidPartial
+            ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+            : 'bg-stone-100 text-stone-600 border-stone-300 hover:bg-stone-200');
 
       return `
         <div id="card-${item.id}"
@@ -1672,10 +1881,11 @@
               </span>
               <span class="text-[11px] font-semibold text-stone-500">${item.city}</span>
             </div>
-            ${item.visited
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 shrink-0">✓ Visitato</span>`
-              : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-stone-100 text-stone-600 shrink-0">In lista</span>`
-            }
+            <button onclick="toggleVisited('${item.id}', event)"
+                    title="Clicca per includere/escludere l'acquisto biglietto e ricalcolare le spese"
+                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer shrink-0 ${statusBtnClass}">
+              ${statusBtnLabel}
+            </button>
           </div>
 
           <h3 class="font-serif font-bold text-base text-charcoal group-hover:text-terracotta transition mt-1.5 leading-snug">
@@ -1683,10 +1893,15 @@
           </h3>
 
           <div class="mt-2 space-y-1 text-xs text-stone-600">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <span class="truncate text-stone-500">${item.dateSlot}</span>
-              <span class="font-semibold text-charcoal shrink-0">${item.cost}</span>
+              <span class="shrink-0">${formatCostDisplay(item, true)}</span>
             </div>
+            ${isUnpaidPartial ? `
+              <div class="text-[11px] font-medium text-amber-800">
+                Nota: biglietto non acquistato (visitata solo la parte gratuita).
+              </div>
+            ` : ''}
             <p class="text-[11px] text-stone-400 truncate">${item.address}</p>
           </div>
 
@@ -1697,8 +1912,8 @@
               <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
             </button>
 
-            ${item.driveUrl ? `
-              <a href="${item.driveUrl}" target="_blank" rel="noopener noreferrer"
+            ${item.receiptUrl ? `
+              <a href="${item.receiptUrl}" target="_blank" rel="noopener noreferrer"
                  style="background-color:#2E5A3C;color:#FFFFFF;"
                  class="btn-receipt inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:opacity-95 text-[11px] font-bold shadow-2xs transition">
                 <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
@@ -1706,7 +1921,7 @@
               </a>
             ` : (item.receiptFile ? `
               <span class="text-[10px] font-mono font-medium text-stone-700 bg-stone-100 px-2 py-0.5 rounded border border-stone-300 truncate max-w-[145px]" title="${item.receiptFile}">
-                🎫 ${item.receiptFile}
+                📄 ${item.receiptFile}
               </span>
             ` : '')}
           </div>
@@ -1764,6 +1979,8 @@
       const hasExtraFilters = state.statusFilter !== 'all' || state.bookingsOnly || state.searchQuery !== '';
       const filterDot = document.getElementById('active-filter-dot');
       if (filterDot) filterDot.classList.toggle('hidden', !hasExtraFilters);
+      const barDot = document.getElementById('mobile-bar-filter-dot');
+      if (barDot) barDot.classList.toggle('hidden', !hasFilters);
 
       updateStepIndicator(filtered);
 
@@ -1783,7 +2000,7 @@
           </div>
         `;
       } else if (state.browseMode === 'chrono') {
-        // Group cards by Day with chronological headers
+        // Group cards by Day with flush sticky headers that cleanly mask scrolling cards above
         let html = '';
         let lastDayKey = null;
         filtered.forEach((item, index) => {
@@ -1792,9 +2009,11 @@
             const dayObj = DAYS.find(d => d.key === item.dayKey);
             const headerTitle = dayObj ? dayObj.fullTitle : item.dayKey;
             html += `
-              <div class="sticky top-0 z-10 bg-cream/95 backdrop-blur-xs py-1.5 px-2.5 rounded-xl border border-stone-200/80 flex items-center gap-2 shadow-2xs">
-                <span class="w-2 h-2 rounded-full bg-terracotta shrink-0"></span>
-                <span class="text-[11px] font-bold text-charcoal tracking-tight">${headerTitle}</span>
+              <div class="sticky top-0 z-10 -mx-3 px-3 pt-2 pb-1.5 bg-cream">
+                <div class="py-1.5 px-3 rounded-xl bg-white border border-stone-200 flex items-center gap-2 shadow-2xs">
+                  <span class="w-2 h-2 rounded-full bg-terracotta shrink-0"></span>
+                  <span class="text-[11px] font-bold text-charcoal tracking-tight">${headerTitle}</span>
+                </div>
               </div>
             `;
           }
@@ -1802,7 +2021,7 @@
         });
         listEl.innerHTML = html;
       } else {
-        listEl.innerHTML = filtered.map(item => buildCardHTML(item, null)).join('');
+        listEl.innerHTML = `<div class="pt-3 space-y-2.5">${filtered.map(item => buildCardHTML(item, null)).join('')}</div>`;
       }
 
       // Update Map Markers
@@ -1878,42 +2097,44 @@
         card.classList.remove('border-stone-200/90');
         card.classList.add('border-terracotta', 'ring-2', 'ring-terracotta/20');
         if (scrollIntoView) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       }
 
       const pin = document.getElementById(`pin-${id}`);
-      if (pin) pin.classList.add('active-pin');
+      if (pin) {
+        pin.classList.add('active-pin');
+      }
     }
 
-    // Fit map bounds to currently visible markers
+    // Fit map bounds to all currently visible markers safely
     function fitMapToVisible(animate = true) {
       if (!map) return;
-      const filtered = getFilteredPlaces().filter(
-        p => Array.isArray(p.coords) && p.coords.length === 2 && Number.isFinite(p.coords[0]) && Number.isFinite(p.coords[1])
-      );
-      if (filtered.length === 0) return;
+      const mapEl = document.getElementById('map');
+      if (!mapEl || mapEl.clientWidth === 0 || mapEl.clientHeight === 0) return;
 
-      const container = map.getContainer();
-      if (!container || container.clientWidth === 0 || container.clientHeight === 0) {
+      const filtered = getFilteredPlaces();
+      const validCoords = filtered
+        .map(p => p.coords)
+        .filter(c => Array.isArray(c) && c.length === 2 && !isNaN(c[0]) && !isNaN(c[1]));
+
+      map.invalidateSize();
+      if (validCoords.length === 0) return;
+
+      if (validCoords.length === 1) {
+        map.setView(validCoords[0], 15, { animate });
         return;
       }
 
-      map.invalidateSize();
-      const bounds = L.latLngBounds(filtered.map(p => p.coords));
-      if (!bounds.isValid()) return;
-
-      if (animate) {
-        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15, animate: true, duration: 0.7 });
-      } else {
-        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15, animate: false });
+      const bounds = L.latLngBounds(validCoords);
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [38, 38], maxZoom: 15, animate });
       }
     }
 
-    // Filter Handlers
+    // Filter handlers
     function selectDay(dayKey) {
       state.selectedDay = dayKey;
-      state.activeId = null;
       renderDayPills();
       renderAll();
       fitMapToVisible();
@@ -1921,7 +2142,6 @@
 
     function selectCity(city) {
       state.selectedCity = city;
-      state.activeId = null;
       renderCityPills();
       renderAll();
       fitMapToVisible();
@@ -1929,12 +2149,15 @@
 
     function setStatusFilter(status) {
       state.statusFilter = status;
-      document.getElementById('status-all').className = status === 'all'
-        ? 'px-2.5 py-1 rounded-lg bg-white text-charcoal shadow-2xs transition cursor-pointer'
-        : 'px-2.5 py-1 rounded-lg text-stone-600 hover:text-charcoal transition cursor-pointer';
-      document.getElementById('status-visited').className = status === 'visited'
-        ? 'px-2.5 py-1 rounded-lg bg-white text-charcoal shadow-2xs transition cursor-pointer'
-        : 'px-2.5 py-1 rounded-lg text-stone-600 hover:text-charcoal transition cursor-pointer';
+      const btnAll = document.getElementById('status-all');
+      const btnVisited = document.getElementById('status-visited');
+      if (status === 'all') {
+        btnAll.className = 'px-2.5 py-1 rounded-lg bg-white text-charcoal shadow-2xs transition cursor-pointer';
+        btnVisited.className = 'px-2.5 py-1 rounded-lg text-stone-600 hover:text-charcoal transition cursor-pointer';
+      } else {
+        btnVisited.className = 'px-2.5 py-1 rounded-lg bg-white text-charcoal shadow-2xs transition cursor-pointer';
+        btnAll.className = 'px-2.5 py-1 rounded-lg text-stone-600 hover:text-charcoal transition cursor-pointer';
+      }
       renderAll();
       fitMapToVisible();
     }
@@ -1942,25 +2165,33 @@
     function toggleBookingsOnly() {
       state.bookingsOnly = !state.bookingsOnly;
       const btn = document.getElementById('toggle-bookings');
-      btn.className = state.bookingsOnly
-        ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-sage bg-sage text-white transition cursor-pointer'
-        : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-stone-200 bg-cream text-stone-700 hover:border-sage transition cursor-pointer';
+      if (state.bookingsOnly) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-sage bg-sage text-white transition cursor-pointer';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-stone-200 bg-cream text-stone-700 hover:border-sage transition cursor-pointer';
+      }
       renderAll();
       fitMapToVisible();
     }
 
     function applyFilters() {
       const input = document.getElementById('search-input');
-      state.searchQuery = input.value;
-      document.getElementById('clear-search').classList.toggle('hidden', state.searchQuery === '');
+      state.searchQuery = input ? input.value : '';
+      const clearBtn = document.getElementById('clear-search');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', state.searchQuery === '');
+      }
       renderAll();
     }
 
     function clearSearch() {
-      document.getElementById('search-input').value = '';
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
       state.searchQuery = '';
-      document.getElementById('clear-search').classList.add('hidden');
+      const clearBtn = document.getElementById('clear-search');
+      if (clearBtn) clearBtn.classList.add('hidden');
       renderAll();
+      fitMapToVisible();
     }
 
     function resetAllFilters() {
@@ -1969,12 +2200,24 @@
       state.statusFilter = 'all';
       state.bookingsOnly = false;
       state.searchQuery = '';
-      state.activeId = null;
-      document.getElementById('search-input').value = '';
-      document.getElementById('clear-search').classList.add('hidden');
-      setStatusFilter('all');
-      const btn = document.getElementById('toggle-bookings');
-      btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-stone-200 bg-cream text-stone-700 hover:border-sage transition cursor-pointer';
+
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('clear-search');
+      if (clearBtn) clearBtn.classList.add('hidden');
+
+      const btnAll = document.getElementById('status-all');
+      const btnVisited = document.getElementById('status-visited');
+      if (btnAll && btnVisited) {
+        btnAll.className = 'px-2.5 py-1 rounded-lg bg-white text-charcoal shadow-2xs transition cursor-pointer';
+        btnVisited.className = 'px-2.5 py-1 rounded-lg text-stone-600 hover:text-charcoal transition cursor-pointer';
+      }
+
+      const btnBookings = document.getElementById('toggle-bookings');
+      if (btnBookings) {
+        btnBookings.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-stone-200 bg-cream text-stone-700 hover:border-sage transition cursor-pointer';
+      }
+
       renderDayPills();
       renderCityPills();
       renderAll();
@@ -1986,15 +2229,126 @@
       const btn = document.getElementById('toggle-route-btn');
       if (state.routeVisible) {
         routePolyline.addTo(map);
-        btn.innerHTML = `<i data-lucide="route" class="w-3.5 h-3.5 text-sage"></i><span>Percorso: ON</span>`;
+        if (btn) btn.innerHTML = '<i data-lucide="route" class="w-3.5 h-3.5 text-sage"></i><span>Percorso: ON</span>';
       } else {
         map.removeLayer(routePolyline);
-        btn.innerHTML = `<i data-lucide="route" class="w-3.5 h-3.5 text-stone-400"></i><span>Percorso: OFF</span>`;
+        if (btn) btn.innerHTML = '<i data-lucide="route" class="w-3.5 h-3.5 text-stone-400"></i><span>Percorso: OFF</span>';
       }
       lucide.createIcons();
     }
 
-    // Mobile View Switcher
+    // Mobile View Switcher & Auto-Hiding Filters on Scroll
+    let mobileFiltersCollapsedByScroll = false;
+    let mobileDrawerPinnedOpen = false;
+    let lastScrollTop = 0;
+
+    function collapseMobileFilterDrawer() {
+      if (window.innerWidth >= 768) return;
+      mobileFiltersCollapsedByScroll = true;
+      mobileDrawerPinnedOpen = false;
+
+      const header = document.getElementById('app-header');
+      const drawer = document.getElementById('filters-drawer');
+      const showBtn = document.getElementById('btn-mobile-show-filters');
+      const closeBar = document.getElementById('mobile-drawer-close-bar');
+
+      if (header) header.classList.add('hidden');
+      if (drawer) {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('absolute', 'top-0', 'left-0', 'right-0', 'shadow-xl');
+      }
+      if (closeBar) {
+        closeBar.classList.add('hidden');
+        closeBar.classList.remove('flex');
+      }
+      if (showBtn) {
+        showBtn.classList.remove('hidden');
+        showBtn.classList.add('inline-flex');
+      }
+    }
+
+    function expandMobileFilterDrawer(asOverlay = false) {
+      if (window.innerWidth >= 768) return;
+      const header = document.getElementById('app-header');
+      const drawer = document.getElementById('filters-drawer');
+      const showBtn = document.getElementById('btn-mobile-show-filters');
+      const closeBar = document.getElementById('mobile-drawer-close-bar');
+
+      if (!asOverlay) {
+        mobileFiltersCollapsedByScroll = false;
+        mobileDrawerPinnedOpen = false;
+        if (header) header.classList.remove('hidden');
+        if (drawer) {
+          drawer.classList.remove('hidden', 'absolute', 'top-0', 'left-0', 'right-0', 'shadow-xl');
+        }
+        if (closeBar) {
+          closeBar.classList.add('hidden');
+          closeBar.classList.remove('flex');
+        }
+        if (showBtn) {
+          showBtn.classList.add('hidden');
+          showBtn.classList.remove('inline-flex');
+        }
+      } else {
+        mobileDrawerPinnedOpen = true;
+        if (drawer) {
+          drawer.classList.remove('hidden');
+          drawer.classList.add('absolute', 'top-0', 'left-0', 'right-0', 'shadow-xl');
+        }
+        if (closeBar) {
+          closeBar.classList.remove('hidden');
+          closeBar.classList.add('flex');
+        }
+        if (showBtn) {
+          showBtn.classList.add('hidden');
+          showBtn.classList.remove('inline-flex');
+        }
+      }
+    }
+
+    function toggleMobileFilterDrawer() {
+      const drawer = document.getElementById('filters-drawer');
+      if (!drawer) return;
+      if (drawer.classList.contains('hidden')) {
+        expandMobileFilterDrawer(true);
+      } else {
+        collapseMobileFilterDrawer();
+      }
+    }
+
+    function setupMobileScrollAutoHide() {
+      const listEl = document.getElementById('places-list');
+      if (!listEl) return;
+
+      listEl.addEventListener('scroll', () => {
+        if (window.innerWidth >= 768 || state.mobileView !== 'list') return;
+        const st = listEl.scrollTop;
+
+        if (st <= 12) {
+          // Back at the very top: restore normal layout
+          expandMobileFilterDrawer(false);
+        } else if (st > lastScrollTop + 14 && st > 40 && !mobileDrawerPinnedOpen) {
+          // Scrolling down: hide header & filters to maximize reading area
+          collapseMobileFilterDrawer();
+        }
+        lastScrollTop = Math.max(0, st);
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 768) {
+          const header = document.getElementById('app-header');
+          const drawer = document.getElementById('filters-drawer');
+          const closeBar = document.getElementById('mobile-drawer-close-bar');
+          if (header) header.classList.remove('hidden');
+          if (drawer) drawer.classList.remove('hidden', 'absolute', 'top-0', 'left-0', 'right-0', 'shadow-xl');
+          if (closeBar) {
+            closeBar.classList.add('hidden');
+            closeBar.classList.remove('flex');
+          }
+        }
+      });
+    }
+
     function toggleMobileFilters() {
       const box = document.getElementById('collapsible-filters');
       const btn = document.getElementById('mobile-filters-toggle');
@@ -2013,18 +2367,27 @@
       const mapPanel = document.getElementById('map-panel');
       const btnList = document.getElementById('btn-mobile-list');
       const btnMap = document.getElementById('btn-mobile-map');
+      const showBtn = document.getElementById('btn-mobile-show-filters');
 
       if (view === 'list') {
         sidebar.classList.remove('hidden');
         mapPanel.classList.add('hidden');
-        btnList.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#B84A27] text-white transition cursor-pointer';
-        btnMap.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#FAF7F2] text-stone-800 border border-stone-300 transition cursor-pointer';
+        btnList.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#B84A27] text-white transition cursor-pointer';
+        btnMap.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#FAF7F2] text-stone-800 border border-stone-300 transition cursor-pointer';
+        if (showBtn && mobileFiltersCollapsedByScroll) {
+          showBtn.classList.remove('hidden');
+          showBtn.classList.add('inline-flex');
+        }
       } else {
         sidebar.classList.add('hidden');
         mapPanel.classList.remove('hidden');
         mapPanel.classList.add('block');
-        btnMap.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#B84A27] text-white transition cursor-pointer';
-        btnList.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#FAF7F2] text-stone-800 border border-stone-300 transition cursor-pointer';
+        btnMap.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#B84A27] text-white transition cursor-pointer';
+        btnList.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#FAF7F2] text-stone-800 border border-stone-300 transition cursor-pointer';
+        if (showBtn) {
+          showBtn.classList.add('hidden');
+          showBtn.classList.remove('inline-flex');
+        }
         setTimeout(() => {
           map.invalidateSize();
           fitMapToVisible(false);
@@ -2036,14 +2399,18 @@
     function openDetailModal(id) {
       const item = PLACES_DATA.find(p => p.id === id);
       if (!item) return;
+      state.activeId = id;
 
       const meta = getCategoryMeta(item.category);
       document.getElementById('detail-badges').innerHTML = `
         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${meta.badgeBg} ${meta.badgeText}">${item.category}</span>
         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-stone-200 text-stone-700">${item.city}</span>
-        ${item.visited
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">✓ Visitato</span>`
-          : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-stone-200 text-stone-700">In lista / Non visitato</span>`}
+        <button onclick="toggleVisited('${item.id}', event)"
+                class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${item.visited
+                  ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
+                  : 'bg-stone-200 text-stone-700 border-stone-300 hover:bg-stone-300'}">
+          ${item.visited ? '✓ Visitato (clicca per escludere)' : '○ Non visitato (clicca per includere)'}
+        </button>
       `;
       document.getElementById('detail-title').textContent = item.name;
 
@@ -2085,18 +2452,11 @@
               <div class="text-[11px] font-bold text-emerald-900 uppercase">Documento / Biglietto Collegato</div>
               <div class="text-xs font-mono text-stone-800 truncate mt-0.5">${item.receiptFile}</div>
             </div>
-            ${item.driveUrl ? `
-              <a href="${item.driveUrl}" target="_blank" rel="noopener noreferrer"
-                 style="background-color:#2E5A3C;color:#FFFFFF;"
-                 class="px-3.5 py-2 rounded-xl hover:opacity-95 text-xs font-bold shrink-0 shadow-xs transition">
-                Apri PDF ↗
-              </a>
-            ` : `
-              <a href="https://drive.google.com/drive/folders/1fUGsxresN9iHio9Q9qzJ6NaJx4cZJHAB?usp=drive_link" target="_blank" rel="noopener noreferrer"
-                 class="px-3 py-2 rounded-xl bg-white hover:bg-stone-100 text-stone-900 border border-stone-300 text-xs font-bold shrink-0 transition">
-                Cerca su Drive ↗
-              </a>
-            `}
+            <a href="${item.receiptUrl || ('allegati/' + item.receiptFile)}" target="_blank" rel="noopener noreferrer"
+               style="background-color:#2E5A3C;color:#FFFFFF;"
+               class="btn-receipt px-3.5 py-2 rounded-xl hover:opacity-95 text-xs font-bold shrink-0 shadow-xs transition">
+              Apri PDF ↗
+            </a>
           </div>
         ` : ''}
       `;
@@ -2129,6 +2489,7 @@
 
     // Budget Modal Handlers
     function openBudgetModal() {
+      updateBudgetUI();
       const modal = document.getElementById('budget-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2143,23 +2504,32 @@
 
     // Download standalone HTML summary file
     function downloadItineraryHTML() {
-      const rows = PLACES_DATA.map(p => `
-        <tr>
+      const b = calculateDynamicBudget();
+      const sorted = [...PLACES_DATA].sort((a, z) => a.sortOrder - z.sortOrder);
+      const rows = sorted.map(p => {
+        const unpaid = !p.visited && hasPaidTicket(p.cost);
+        const costCell = unpaid
+          ? `<span style="text-decoration:line-through;color:#888;">${p.cost}</span><br><strong style="color:#92400E;font-size:11px;">Biglietto non acquistato (solo parte gratuita)</strong>`
+          : p.cost;
+        const statusCell = p.visited ? 'Sì' : (unpaid ? 'Solo parte gratuita' : 'No');
+        return `
+        <tr style="${p.visited ? '' : (unpaid ? 'background:#FFFBEB;' : 'opacity:0.65;background:#f9f9f9;')}">
           <td style="padding:8px;border:1px solid #ddd;">${p.city}</td>
           <td style="padding:8px;border:1px solid #ddd;"><strong>${p.name}</strong><br><small>${p.address}</small></td>
           <td style="padding:8px;border:1px solid #ddd;">${p.category}</td>
           <td style="padding:8px;border:1px solid #ddd;">${p.dateSlot}</td>
-          <td style="padding:8px;border:1px solid #ddd;">${p.cost}</td>
-          <td style="padding:8px;border:1px solid #ddd;">${p.visited ? 'Sì' : 'No'}</td>
+          <td style="padding:8px;border:1px solid #ddd;">${costCell}</td>
+          <td style="padding:8px;border:1px solid #ddd;">${statusCell}</td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
 
       const htmlDoc = `<!DOCTYPE html>
 <html lang="it"><head><meta charset="UTF-8"><title>Riepilogo Toscana 2024</title>
 <style>body{font-family:sans-serif;padding:24px;color:#1E2421;}table{width:100%;border-collapse:collapse;font-size:13px;}th{background:#B84A27;color:#fff;padding:10px;text-align:left;}</style>
 </head><body>
 <h1>Toscana 2024 — Riepilogo Itinerario & Prenotazioni (9–16 Novembre 2024)</h1>
-<p><strong>Totale Spese:</strong> €2.143,02 | <strong>Cartella Ricevute Drive:</strong> <a href="https://drive.google.com/drive/folders/1fUGsxresN9iHio9Q9qzJ6NaJx4cZJHAB?usp=drive_link">Apri Google Drive</a></p>
+<p><strong>Totale Spese Aggiornato:</strong> ${formatEuro(b.grandTotal)} (di cui ${formatEuro(b.ticketsTotal)} per biglietti/musei visitati)</p>
 <table><thead><tr><th>Città</th><th>Luogo / Struttura</th><th>Categoria</th><th>Data / Orario</th><th>Costo</th><th>Visitato</th></tr></thead><tbody>${rows}</tbody></table>
 </body></html>`;
 
@@ -2168,20 +2538,6 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = 'Toscana_2024_Riepilogo_Viaggio.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    // Download the full interactive web app HTML file for hosting on Netlify Drop / Tiiny.host / GitHub Pages
-    function downloadFullWebAppHTML() {
-      const fullSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const blob = new Blob([fullSource], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'toscana-2024-mappa-interattiva.html';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2204,10 +2560,13 @@
 
     // Bootstrap
     window.onload = function () {
+      loadSavedVisitedStates();
+      updateBudgetUI();
       initMap();
       renderDayPills();
       renderCityPills();
       renderAll();
+      setupMobileScrollAutoHide();
 
       // Automatically resize Leaflet whenever the map container changes visibility or dimensions
       const mapEl = document.getElementById('map');
