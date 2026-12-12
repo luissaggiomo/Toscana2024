@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toscana 2024 — Itinerario & Mappa Interattiva</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            terracotta: {
+              DEFAULT: '#B84A27',
+              dark: '#963A1D',
+              light: '#F7EAE5',
+            },
+            sage: {
+              DEFAULT: '#4A6B53',
+              dark: '#38523F',
+              light: '#EBF1EC',
+            },
+            cream: '#FAF7F2',
+            charcoal: '#1E2421',
+            ochre: '#C98A2C',
+            slatepin: '#3B6E8C'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Fraunces"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #FAF7F2;
+      color: #1E2421;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5CEC4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B84A27;
+    }
+
+    /* Leaflet Customizations */
+    .leaflet-container {
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      z-index: 10;
+    }
+    .leaflet-container a.btn-receipt,
+    a.btn-receipt {
+      color: #FFFFFF !important;
+      text-decoration: none !important;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px !important;
+      box-shadow: 0 12px 30px -6px rgba(30, 36, 33, 0.18) !important;
+      padding: 0 !important;
+      overflow: hidden;
+      border: 1px solid rgba(30, 36, 33, 0.08);
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 290px !important;
+    }
+    .leaflet-popup-tip {
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1) !important;
+    }
+    .leaflet-popup-close-button {
+      top: 10px !important;
+      right: 10px !important;
+      width: 26px !important;
+      height: 26px !important;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.9) !important;
+      color: #1E2421 !important;
+      font-size: 16px !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    /* Custom Pin Marker */
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .custom-pin:hover, .custom-pin.active-pin {
+      transform: scale(1.22);
+      box-shadow: 0 6px 16px rgba(184, 74, 39, 0.45);
+      z-index: 1000 !important;
+    }
+    .step-badge-pin {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #1E2421;
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 3px;
+      border-radius: 9999px;
+      border: 1.5px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    /* Print Styles for Voucher / Summary */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-area, #printable-area * {
+        visibility: visible;
+      }
+      #printable-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 24px !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white border-b border-stone-200/80 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0 shadow-xs">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-sm shrink-0">
+        <i data-lucide="compass" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-serif text-xl lg:text-2xl font-bold text-charcoal tracking-tight leading-none">
+            Toscana 2024 • 09–16 Novembre
+          </h1>
+          <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-terracotta-light text-terracotta">
+            8 giorni
+          </span>
+        </div>
+        <p class="text-xs text-stone-500 mt-0.5 sm:hidden">09 – 16 Novembre 2024 (8 giorni)</p>
+      </div>
+    </div>
+
+    <!-- Summary Pills + Action Buttons -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="hidden xl:flex items-center gap-2 mr-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-cream border border-stone-200 text-stone-700">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-terracotta"></i> 6 Città / Zone
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-cream border border-stone-200 text-stone-700">
+          <i data-lucide="bed-double" class="w-3.5 h-3.5 text-sage"></i> 4 Prenotazioni
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sage-light text-sage-dark border border-sage/20">
+          <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Totale: €2.143,02
+        </span>
+      </div>
+
+      <a href="https://drive.google.com/drive/folders/1fUGsxresN9iHio9Q9qzJ6NaJx4cZJHAB"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-cream hover:bg-stone-200/70 text-charcoal border border-stone-200 transition">
+        <i data-lucide="folder-open" class="w-3.5 h-3.5 text-terracotta"></i>
+        <span class="hidden sm:inline">Cartella Drive</span>
+      </a>
+
+      <button onclick="downloadFullWebAppHTML()"
+              title="Scarica il file HTML completo da pubblicare online (es. Netlify Drop / Tiiny.host)"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sage-light hover:bg-sage/20 text-sage-dark border border-sage/30 transition cursor-pointer">
+        <i data-lucide="globe" class="w-3.5 h-3.5 text-sage"></i>
+        <span class="hidden sm:inline">Scarica Sito (.html)</span>
+      </button>
+
+      <button onclick="downloadItineraryHTML()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-cream hover:bg-stone-200/70 text-charcoal border border-stone-200 transition cursor-pointer">
+        <i data-lucide="download" class="w-3.5 h-3.5 text-sage"></i>
+        <span class="hidden md:inline">Esporta Riepilogo</span>
+      </button>
+
+      <button onclick="openBudgetModal()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-dark text-white shadow-sm transition cursor-pointer">
+        <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+        <span>Spese & Spostamenti</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MOBILE VIEW SWITCHER ==================== -->
+  <div class="md:hidden flex border-b border-stone-200 bg-white px-4 py-2 gap-2 shrink-0">
+    <button id="btn-mobile-list" onclick="setMobileView('list')"
+            class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#B84A27] text-white transition cursor-pointer">
+      <i data-lucide="list" class="w-4 h-4"></i>
+      <span>Elenco Tappe (<span id="mobile-count">51</span>)</span>
+    </button>
+    <button id="btn-mobile-map" onclick="setMobileView('map')"
+            class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#FAF7F2] text-stone-800 border border-stone-300 transition cursor-pointer">
+      <i data-lucide="map" class="w-4 h-4 text-[#B84A27]"></i>
+      <span>Mappa Interattiva</span>
+    </button>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 flex overflow-hidden relative min-h-0">
+
+    <!-- LEFT SIDEBAR: Filters & Scrollable Cards -->
+    <aside id="sidebar-panel" class="w-full md:w-[40%] lg:w-[34%] xl:w-[30%] bg-cream border-r border-stone-200/90 flex flex-col h-full min-h-0 z-20">
+
+      <!-- Search & Quick Filters (Compact & Collapsible on Mobile) -->
+      <div class="p-2.5 md:p-3.5 bg-white border-b border-stone-200/80 space-y-2 shrink-0">
+        <!-- Browse Mode Switcher + Mobile Filter Drawer Toggle -->
+        <div class="flex items-center gap-1.5">
+          <div class="flex-1 grid grid-cols-2 gap-1 p-1 rounded-xl bg-cream border border-stone-200/90 text-xs font-bold">
+            <button id="mode-chrono" onclick="setBrowseMode('chrono')"
+                    class="py-1.5 px-2 rounded-lg bg-terracotta text-white shadow-2xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+              <span>Cronologico</span>
+            </button>
+            <button id="mode-city" onclick="setBrowseMode('city')"
+                    class="py-1.5 px-2 rounded-lg text-stone-700 hover:text-charcoal flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+              <span>Per Località</span>
+            </button>
+          </div>
+
+          <!-- Collapsible Filter Button (Mobile Only) -->
+          <button id="mobile-filters-toggle" onclick="toggleMobileFilters()"
+                  class="md:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-cream border border-stone-200 text-xs font-bold text-charcoal shrink-0 cursor-pointer">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-terracotta"></i>
+            <span>Filtri</span>
+            <span id="active-filter-dot" class="hidden w-2 h-2 rounded-full bg-terracotta"></span>
+          </button>
+        </div>
+
+        <!-- Day Pills (Visible in Chrono mode) -->
+        <div id="day-filters" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- City Pills (Visible in City mode) -->
+        <div id="city-filters" class="hidden items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Collapsible Extra Filters (Hidden by default on mobile to maximize list height, always visible on md+) -->
+        <div id="collapsible-filters" class="hidden md:block space-y-2 pt-1 border-t border-stone-100 md:border-t-0 md:pt-0">
+          <!-- Search Input -->
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input"
+                   type="text"
+                   placeholder="Cerca monumento, hotel, indirizzo..."
+                   oninput="applyFilters()"
+                   class="w-full pl-9 pr-8 py-1.5 md:py-2 bg-cream border border-stone-200 rounded-xl text-xs text-charcoal placeholder-stone-400 focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 transition" />
+            <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-charcoal">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Status & Category Segmented Toggles -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex rounded-xl bg-cream p-1 border border-stone-200/80 text-[11px] font-semibold">
+              <button id="status-all" onclick="setStatusFilter('all')" class="px-2.5 py-1 rounded-lg bg-white text-charcoal shadow-2xs transition cursor-pointer">
+                Tutte (<span id="count-all">51</span>)
+              </button>
+              <button id="status-visited" onclick="setStatusFilter('visited')" class="px-2.5 py-1 rounded-lg text-stone-600 hover:text-charcoal transition cursor-pointer">
+                Visitate (<span id="count-visited">41</span>)
+              </button>
+            </div>
+
+            <button id="toggle-bookings" onclick="toggleBookingsOnly()"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-stone-200 bg-cream text-stone-700 hover:border-sage transition cursor-pointer">
+              <i data-lucide="key-round" class="w-3 h-3 text-sage"></i>
+              <span>Hotel & Parcheggi</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Navigator Bar (Chrono mode) & Results Count Bar -->
+      <div class="px-3.5 py-2 bg-cream/95 border-b border-stone-200/70 flex items-center justify-between gap-2 text-[11px] text-stone-600 shrink-0">
+        <span id="results-label" class="font-medium truncate">Visualizzati 51 punti di interesse</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="step-nav-controls" class="inline-flex items-center gap-1 bg-white border border-stone-200 rounded-lg p-0.5 shadow-2xs">
+            <button onclick="stepChrono(-1)" title="Tappa precedente"
+                    class="px-2 py-0.5 rounded-md hover:bg-cream text-charcoal font-bold transition cursor-pointer">
+              ‹ Prec
+            </button>
+            <span id="step-indicator" class="px-1.5 text-[10px] font-bold text-terracotta">Step</span>
+            <button onclick="stepChrono(1)" title="Tappa successiva"
+                    class="px-2 py-0.5 rounded-md hover:bg-cream text-charcoal font-bold transition cursor-pointer">
+              Succ ›
+            </button>
+          </div>
+          <button onclick="resetAllFilters()" id="reset-filters-btn" class="hidden text-terracotta font-semibold hover:underline cursor-pointer ml-1">
+            Azzera
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable List of Cards -->
+      <div id="places-list" class="flex-1 overflow-y-auto p-3 space-y-2.5">
+        <!-- Cards rendered by JS -->
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: Interactive Leaflet Map -->
+    <section id="map-panel" class="hidden md:block flex-1 h-full min-h-[380px] relative bg-stone-200">
+      <div id="map" class="w-full h-full min-h-[380px]"></div>
+
+      <!-- Floating Map Controls: Layer Switcher, Fit Bounds & Route Toggle -->
+      <div class="absolute top-4 right-4 z-20 flex flex-col items-end gap-2">
+        <!-- Base Layer Switcher -->
+        <div class="bg-white/95 backdrop-blur-xs p-1 rounded-xl shadow-md border border-stone-200 flex items-center gap-1 text-[11px] font-semibold">
+          <button id="layer-topo" onclick="setBaseLayer('topo')"
+                  class="px-2.5 py-1.5 rounded-lg text-stone-700 hover:bg-cream transition cursor-pointer">
+            OpenTopoMap
+          </button>
+          <button id="layer-streets" onclick="setBaseLayer('streets')"
+                  class="px-2.5 py-1.5 rounded-lg bg-terracotta text-white transition cursor-pointer">
+            Mappa Stradale
+          </button>
+          <button id="layer-satellite" onclick="setBaseLayer('satellite')"
+                  class="px-2.5 py-1.5 rounded-lg text-stone-700 hover:bg-cream transition cursor-pointer">
+            Satellite
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="fitMapToVisible()"
+                  title="Inquadra tutte le tappe visibili"
+                  class="bg-white/95 backdrop-blur-xs hover:bg-white text-charcoal px-3 py-2 rounded-xl shadow-md border border-stone-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-terracotta"></i>
+            <span>Centra Mappa</span>
+          </button>
+
+          <button id="toggle-route-btn" onclick="toggleRouteLine()"
+                  class="bg-white/95 backdrop-blur-xs hover:bg-white text-charcoal px-3 py-2 rounded-xl shadow-md border border-stone-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="route" class="w-3.5 h-3.5 text-sage"></i>
+            <span>Percorso: ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Floating Map Legend (Bottom Left) -->
+      <div class="absolute bottom-5 left-4 z-20 bg-white/95 backdrop-blur-xs px-3.5 py-2.5 rounded-2xl shadow-lg border border-stone-200/90 max-w-[92vw]">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Legenda Mappa</div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-charcoal">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-terracotta inline-block ring-2 ring-white shadow-xs"></span>
+            <span>Attrazione / Museo</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-ochre inline-block ring-2 ring-white shadow-xs"></span>
+            <span>Borgo / Val d'Orcia</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-sage inline-block ring-2 ring-white shadow-xs"></span>
+            <span>Hotel / Alloggio</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-slatepin inline-block ring-2 ring-white shadow-xs"></span>
+            <span>Parcheggio</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL 1: DETAIL & VOUCHER VIEWER ==================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-stone-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div id="detail-modal-header" class="px-6 py-4 bg-cream border-b border-stone-200 flex items-start justify-between gap-3">
+        <div>
+          <div id="detail-badges" class="flex flex-wrap items-center gap-1.5 mb-1.5"></div>
+          <h2 id="detail-title" class="font-serif text-xl font-bold text-charcoal leading-snug"></h2>
+        </div>
+        <button onclick="closeDetailModal()" class="p-1.5 rounded-xl bg-white hover:bg-stone-100 text-stone-500 hover:text-charcoal border border-stone-200 transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="printable-area" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-sm">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="px-6 py-3.5 bg-cream border-t border-stone-200 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-stone-100 text-charcoal border border-stone-200 transition cursor-pointer">
+          <i data-lucide="printer" class="w-3.5 h-3.5 text-stone-600"></i>
+          <span>Stampa / Salva PDF</span>
+        </button>
+        <div id="detail-footer-actions" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: BUDGET & ROUTE SUMMARY ==================== -->
+  <div id="budget-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-stone-200 w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-cream border-b border-stone-200 flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta">Bilancio & Logistica</span>
+          <h2 class="font-serif text-xl font-bold text-charcoal">Riepilogo Spese e Spostamenti (9 – 16 Nov 2024)</h2>
+        </div>
+        <button onclick="closeBudgetModal()" class="p-2 rounded-xl bg-white hover:bg-stone-100 text-stone-500 hover:text-charcoal border border-stone-200 transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- Top KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-terracotta-light/70 border border-terracotta/20">
+            <div class="text-[11px] font-semibold text-terracotta uppercase">Totale Viaggio</div>
+            <div class="font-serif text-xl font-bold text-charcoal mt-0.5">€2.143,02</div>
+            <div class="text-[11px] text-stone-600 mt-0.5">8 giorni · 2 persone</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-sage-light/80 border border-sage/20">
+            <div class="text-[11px] font-semibold text-sage-dark uppercase">Alloggi & Garage</div>
+            <div class="font-serif text-xl font-bold text-charcoal mt-0.5">€614,43</div>
+            <div class="text-[11px] text-stone-600 mt-0.5">3 Hotel + ZTL Firenze</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-cream border border-stone-200">
+            <div class="text-[11px] font-semibold text-stone-500 uppercase">Musei Pre-partenza</div>
+            <div class="font-serif text-xl font-bold text-charcoal mt-0.5">€116,80</div>
+            <div class="text-[11px] text-stone-600 mt-0.5">Pass Uffizi, Duomo, Leo</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-cream border border-stone-200">
+            <div class="text-[11px] font-semibold text-stone-500 uppercase">Spese in Loco</div>
+            <div class="font-serif text-xl font-bold text-charcoal mt-0.5">€1.411,79</div>
+            <div class="text-[11px] text-stone-600 mt-0.5">Cibo, extra, carburante</div>
+          </div>
+        </div>
+
+        <!-- Detailed Expense Breakdown -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-cream/60 rounded-2xl p-4 border border-stone-200/80 space-y-2.5">
+            <h3 class="font-bold text-sm text-charcoal flex items-center gap-2">
+              <i data-lucide="receipt" class="w-4 h-4 text-terracotta"></i> Dettaglio Voci di Spesa
+            </h3>
+            <ul class="space-y-2 text-xs">
+              <li class="flex justify-between py-1 border-b border-stone-200/70">
+                <span class="text-stone-700">Alloggi (Volterra, Siena, Firenze)</span>
+                <span class="font-semibold text-charcoal">€514,43</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-stone-200/70">
+                <span class="text-stone-700">Parcheggio Firenze (Garage Centrale)</span>
+                <span class="font-semibold text-charcoal">€100,00</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-stone-200/70">
+                <span class="text-stone-700">Pass Brunelleschi (Firenze)</span>
+                <span class="font-semibold text-charcoal">€60,00</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-stone-200/70">
+                <span class="text-stone-700">Passepartout 5gg (Uffizi, Pitti, Boboli)</span>
+                <span class="font-semibold text-charcoal">€36,00</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-stone-200/70">
+                <span class="text-stone-700">Museo Leonardo da Vinci</span>
+                <span class="font-semibold text-charcoal">€20,80</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-stone-200/70">
+                <span class="text-stone-700">Carta cointestata (spese in loco)</span>
+                <span class="font-semibold text-charcoal">€896,79</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-stone-200/70">
+                <span class="text-stone-700">Contanti in loco (€300 + €20 Laura)</span>
+                <span class="font-semibold text-charcoal">€320,00</span>
+              </li>
+              <li class="flex justify-between py-1">
+                <span class="text-stone-700">Cena San Quirico d'Orcia</span>
+                <span class="font-semibold text-charcoal">€195,00</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Google Drive Direct Receipts Box -->
+          <div class="bg-sage-light/40 rounded-2xl p-4 border border-sage/20 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="font-bold text-sm text-charcoal flex items-center gap-2 mb-2">
+                <i data-lucide="file-check-2" class="w-4 h-4 text-sage"></i> Ricevute & Voucher PDF (Google Drive)
+              </h3>
+              <p class="text-xs text-stone-600 mb-3">
+                Tutti i documenti originali caricati su Drive sono accessibili direttamente dai link qui sotto o dalle relative schede sulla mappa:
+              </p>
+              <div class="space-y-2 text-xs">
+                <a href="https://drive.google.com/file/d/1P6TgQ13DxD9PZw1ztKttqhneaVaaNiMz/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center justify-between p-2.5 rounded-xl bg-white hover:bg-cream border border-stone-200 transition">
+                  <span class="font-medium text-charcoal truncate">1. Hotel Volterra — All'Ombra del Campanile</span>
+                  <span class="text-terracotta font-semibold shrink-0 ml-2">PDF ↗</span>
+                </a>
+                <a href="https://drive.google.com/file/d/16IL5G_prqTcM4DMXTRQ0036WTo-2PPTd/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center justify-between p-2.5 rounded-xl bg-white hover:bg-cream border border-stone-200 transition">
+                  <span class="font-medium text-charcoal truncate">2. Hotel Siena — Albergo Cannon d'Oro</span>
+                  <span class="text-terracotta font-semibold shrink-0 ml-2">PDF ↗</span>
+                </a>
+                <a href="https://drive.google.com/file/d/1sqfNDb2KHhGK2dWRO6gCObWy6Mt4Di_Q/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center justify-between p-2.5 rounded-xl bg-white hover:bg-cream border border-stone-200 transition">
+                  <span class="font-medium text-charcoal truncate">3. Hotel Firenze — Le Tre Lune Suites</span>
+                  <span class="text-terracotta font-semibold shrink-0 ml-2">PDF ↗</span>
+                </a>
+                <a href="https://drive.google.com/file/d/19QT-rD12eO008YHLvtXpZxNo5pirx73E/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center justify-between p-2.5 rounded-xl bg-white hover:bg-cream border border-stone-200 transition">
+                  <span class="font-medium text-charcoal truncate">4. Garage Centrale Firenze (MyParking)</span>
+                  <span class="text-terracotta font-semibold shrink-0 ml-2">PDF ↗</span>
+                </a>
+              </div>
+            </div>
+
+            <a href="https://drive.google.com/drive/folders/1fUGsxresN9iHio9Q9qzJ6NaJx4cZJHAB?usp=drive_link"
+               target="_blank" rel="noopener noreferrer"
+               class="w-full py-2.5 px-4 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>Apri Intera Cartella Google Drive</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Daily Route Table -->
+        <div>
+          <h3 class="font-bold text-sm text-charcoal flex items-center gap-2 mb-3">
+            <i data-lucide="car" class="w-4 h-4 text-terracotta"></i> Cronoprogramma Spostamenti Giornalieri (~1.185 km totali)
+          </h3>
+          <div class="overflow-x-auto rounded-2xl border border-stone-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-cream border-b border-stone-200 text-stone-600 font-semibold">
+                  <th class="py-2.5 px-3.5">Giorno</th>
+                  <th class="py-2.5 px-3.5">Tratta & Tappe</th>
+                  <th class="py-2.5 px-3.5">Distanza / Tempo</th>
+                  <th class="py-2.5 px-3.5">Pernottamento</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200/70 bg-white">
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold whitespace-nowrap">Sab 09/11</td>
+                  <td class="py-2.5 px-3.5">Merano → Pisa → Volterra</td>
+                  <td class="py-2.5 px-3.5 text-stone-600">546 km (~6h 10m)</td>
+                  <td class="py-2.5 px-3.5 font-medium text-sage-dark">Volterra (€71,50)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold whitespace-nowrap">Dom 10/11</td>
+                  <td class="py-2.5 px-3.5">Volterra → San Gimignano → Siena</td>
+                  <td class="py-2.5 px-3.5 text-stone-600">72 km (~1h 25m)</td>
+                  <td class="py-2.5 px-3.5 font-medium text-sage-dark">Siena (€164,73 · 3 notti)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold whitespace-nowrap">Lun 11/11</td>
+                  <td class="py-2.5 px-3.5">Siena (visita a piedi centro storico)</td>
+                  <td class="py-2.5 px-3.5 text-stone-600">0 km</td>
+                  <td class="py-2.5 px-3.5 text-stone-500">Siena (notte 2/3)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold whitespace-nowrap">Mar 12/11</td>
+                  <td class="py-2.5 px-3.5">Siena → Val d'Orcia (Pienza, San Quirico, Bagni San Filippo, Castiglione, Bagno Vignoni) → Siena</td>
+                  <td class="py-2.5 px-3.5 text-stone-600">~90 km (A/R)</td>
+                  <td class="py-2.5 px-3.5 text-stone-500">Siena (notte 3/3)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold whitespace-nowrap">Mer 13/11</td>
+                  <td class="py-2.5 px-3.5">Siena → Firenze (Garage Centrale + Centro)</td>
+                  <td class="py-2.5 px-3.5 text-stone-600">76 km (~1h 15m)</td>
+                  <td class="py-2.5 px-3.5 font-medium text-sage-dark">Firenze (€278,20 · 3 notti)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold whitespace-nowrap">Gio 14/11</td>
+                  <td class="py-2.5 px-3.5">Firenze (Santa Croce, Opera Duomo, Uffizi)</td>
+                  <td class="py-2.5 px-3.5 text-stone-600">0 km</td>
+                  <td class="py-2.5 px-3.5 text-stone-500">Firenze (notte 2/3)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold whitespace-nowrap">Ven 15/11</td>
+                  <td class="py-2.5 px-3.5">Firenze (Pitti, Boboli, Signoria, Ponte Vecchio, Piazzale Michelangelo)</td>
+                  <td class="py-2.5 px-3.5 text-stone-600">0 km</td>
+                  <td class="py-2.5 px-3.5 text-stone-500">Firenze (notte 3/3)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold whitespace-nowrap">Sab 16/11</td>
+                  <td class="py-2.5 px-3.5">Firenze (Museo Leonardo, Mercato Centrale) → Merano</td>
+                  <td class="py-2.5 px-3.5 text-stone-600">407 km (~4h 15m)</td>
+                  <td class="py-2.5 px-3.5 text-stone-500">Rientro a casa</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 bg-cream border-t border-stone-200 flex items-center justify-between shrink-0">
+        <button onclick="downloadItineraryHTML()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-stone-100 text-charcoal border border-stone-200 transition cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-terracotta"></i>
+          <span>Scarica Riepilogo (.html)</span>
+        </button>
+        <button onclick="closeBudgetModal()"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-charcoal hover:bg-stone-800 text-white transition cursor-pointer">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    // Complete dataset of Tuscany 2024 (Accommodations, Parking, Attractions, Borghi)
+    const PLACES_DATA = [
+      // --- ACCOMMODATIONS & PARKING (4) ---
+      {
+        id: 'acc-1',
+        name: "All'Ombra del Campanile",
+        city: 'Volterra',
+        category: 'Alloggio',
+        dateSlot: '09/11/2024 → 10/11/2024 (1 notte)',
+        cost: '€71,50',
+        visited: true,
+        address: 'Via Francesco da Volterra 2, 56048 Volterra PI',
+        phone: '348 7917090',
+        coords: [43.4018, 10.8596],
+        driveUrl: 'https://drive.google.com/file/d/1P6TgQ13DxD9PZw1ztKttqhneaVaaNiMz/view?usp=drivesdk',
+        receiptFile: '2024.11.09_-_hotel_volterra.pdf',
+        notes: 'Pernottamento prima notte dopo la tappa a Pisa. Posizione centrale a due passi da Piazza dei Priori.'
+      },
+      {
+        id: 'acc-2',
+        name: "Albergo Cannon d'Oro",
+        city: 'Siena',
+        category: 'Alloggio',
+        dateSlot: '10/11/2024 → 13/11/2024 (3 notti)',
+        cost: '€164,73',
+        visited: true,
+        address: 'Via Montanini 28, 53100 Siena SI',
+        phone: '0577 44321',
+        coords: [43.3219, 11.3292],
+        driveUrl: 'https://drive.google.com/file/d/16IL5G_prqTcM4DMXTRQ0036WTo-2PPTd/view?usp=drivesdk',
+        receiptFile: '2024.11.10_-_hotel_siena.pdf',
+        notes: 'Base per 3 notti per la visita di Siena e l’escursione giornaliera in Val d’Orcia.'
+      },
+      {
+        id: 'acc-3',
+        name: 'Le Tre Lune Suites',
+        city: 'Firenze',
+        category: 'Alloggio',
+        dateSlot: '13/11/2024 → 16/11/2024 (3 notti)',
+        cost: '€278,20',
+        visited: true,
+        address: 'Via della Vigna Nuova, 50123 Firenze FI',
+        phone: '351 8952620',
+        coords: [43.7712, 11.2497],
+        driveUrl: 'https://drive.google.com/file/d/1sqfNDb2KHhGK2dWRO6gCObWy6Mt4Di_Q/view?usp=drivesdk',
+        receiptFile: '2024.11.13_-_hotel_firenze.pdf',
+        notes: 'Struttura in pieno centro storico a Firenze, comodissima per raggiungere a piedi il Duomo, gli Uffizi e Ponte Vecchio.'
+      },
+      {
+        id: 'acc-4',
+        name: 'Garage Centrale (MyParking)',
+        city: 'Firenze',
+        category: 'Parcheggio',
+        dateSlot: '13/11/2024 09:30 → 16/11/2024 18:00',
+        cost: '€100,00 (Pagato online)',
+        visited: true,
+        address: 'Via dei Fossi, 50R, 50123 Firenze FI',
+        phone: '+39 055 2382175',
+        coords: [43.772034, 11.248668],
+        driveUrl: 'https://drive.google.com/file/d/19QT-rD12eO008YHLvtXpZxNo5pirx73E/view?usp=drivesdk',
+        receiptFile: '2024.11.13_-_parcheggio_garage_centrale.pdf',
+        notes: 'Cod. Prenotazione MyParking: 3915331 | Veicolo: Peugeot 208 (Targa EV640BR) | Orario 07:00-00:00 | Autorizzazione ZTL €1/passaggio.'
+      },
+
+      // --- PISA (1) ---
+      {
+        id: 'poi-1',
+        name: 'Piazza dei Miracoli',
+        city: 'Pisa',
+        category: 'Attrazione',
+        dateSlot: '09/11/2024 · 13:30–16:30',
+        cost: '€20,00',
+        visited: true,
+        address: 'Piazza del Duomo, 56126 Pisa PI',
+        url: 'https://www.opapisa.it/',
+        coords: [43.7230, 10.3966],
+        notes: 'Prima tappa toscana lungo il tragitto da Merano verso Volterra. Complesso monumentale con Torre Pendente, Duomo e Battistero.'
+      },
+
+      // --- VOLTERRA (6) ---
+      {
+        id: 'poi-2',
+        name: 'Piazza dei Priori',
+        city: 'Volterra',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 09:00–09:30',
+        cost: '€0,00',
+        visited: true,
+        address: 'Piazza dei Priori, 56048 Volterra PI',
+        coords: [43.4018, 10.8588],
+        notes: 'Cuore medievale di Volterra, circondato da palazzi storici in pietra.'
+      },
+      {
+        id: 'poi-3',
+        name: 'Palazzo dei Priori',
+        city: 'Volterra',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 09:30–10:00',
+        cost: '€31,00 (Volterra Card)',
+        visited: true,
+        address: 'Piazza dei Priori, 20, 56048 Volterra PI',
+        url: 'https://www.vivaticket.com/it/ticket/palazzo-dei-priori/231556',
+        coords: [43.4017, 10.8584],
+        notes: 'Il più antico palazzo comunale della Toscana. Accesso incluso nella Volterra Card.'
+      },
+      {
+        id: 'poi-4',
+        name: 'Duomo di Volterra (Cattedrale di Santa Maria Assunta)',
+        city: 'Volterra',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 10:00–10:45',
+        cost: '€22,00',
+        visited: true,
+        address: 'Piazza S. Giovanni, 56048 Volterra PI',
+        coords: [43.4024, 10.8587],
+        notes: 'Cattedrale romanica con soffitto a cassettoni riccamente decorato e opere d’arte sacra.'
+      },
+      {
+        id: 'poi-5',
+        name: 'Museo Etrusco Guarnacci',
+        city: 'Volterra',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 10:45–11:15',
+        cost: '€31,00 (Volterra Card)',
+        visited: true,
+        address: 'Via Don Giovanni Minzoni, 15, 56048 Volterra PI',
+        coords: [43.4005, 10.8648],
+        notes: 'Celebre per la collezione di urne cinerarie etrusche e la statuetta votiva "Ombra della Sera".'
+      },
+      {
+        id: 'poi-6',
+        name: 'Fortezza Medicea',
+        city: 'Volterra',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 11:15–11:45',
+        cost: 'Gratuito / Esterno',
+        visited: true,
+        address: 'Rampa di Castello, 4, 56048 Volterra PI',
+        coords: [43.3996, 10.8634],
+        notes: 'Imponente complesso fortificato che domina il profilo sud-orientale di Volterra.'
+      },
+      {
+        id: 'poi-7',
+        name: 'Teatro Romano',
+        city: 'Volterra',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 11:45–12:30',
+        cost: '€31,00 (Volterra Card)',
+        visited: true,
+        address: 'Piazza Caduti nei Lager Nazisti, 56048 Volterra PI',
+        coords: [43.4036, 10.8602],
+        notes: 'Area archeologica di epoca augustea perfettamente conservata ai piedi delle mura medievali.'
+      },
+
+      // --- SAN GIMIGNANO (6) ---
+      {
+        id: 'poi-8',
+        name: 'Piazza del Duomo',
+        city: 'San Gimignano',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 14:45–15:15',
+        cost: '€0,00',
+        visited: true,
+        address: 'Piazza Duomo, 8, 53037 San Gimignano SI',
+        coords: [43.4677, 11.0431],
+        notes: 'Piazza principale su cui si affacciano le celebri torri medievali e la Collegiata.'
+      },
+      {
+        id: 'poi-9',
+        name: 'Piazza della Cisterna',
+        city: 'San Gimignano',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 15:15–15:45',
+        cost: '€0,00',
+        visited: true,
+        address: 'Piazza Della Cisterna, 20, 53037 San Gimignano SI',
+        coords: [43.4671, 11.0432],
+        notes: 'Piazza triangolare lastricata con il caratteristico pozzo ottagonale del XIII secolo al centro.'
+      },
+      {
+        id: 'poi-10',
+        name: 'Museo Civico',
+        city: 'San Gimignano',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 15:45–16:15 (pianificato)',
+        cost: '€13,00',
+        visited: false,
+        address: 'Piazza Duomo, 2, 53037 San Gimignano SI',
+        url: 'https://www.sangimignanomusei.it/orari.htm',
+        coords: [43.4676, 11.0428],
+        notes: 'Palazzo Comunale, Pinacoteca e Torre Grossa. Tappa in lista non visitata durante la sosta pomeridiana.'
+      },
+      {
+        id: 'poi-11',
+        name: 'Collegiata di Santa Maria Assunta (Duomo)',
+        city: 'San Gimignano',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 16:15–16:45',
+        cost: '€5,00',
+        visited: true,
+        address: 'Piazza delle Erbe, 53037 San Gimignano SI',
+        url: 'http://www.duomosangimignano.it/orari.htm',
+        coords: [43.4679, 11.0427],
+        notes: 'Famosa per i cicli di affreschi trecenteschi dell’Antico e Nuovo Testamento lungo le navate.'
+      },
+      {
+        id: 'poi-12',
+        name: "Chiesa di Sant'Agostino",
+        city: 'San Gimignano',
+        category: 'Attrazione',
+        dateSlot: '10/11/2024 · 16:45–17:15',
+        cost: '€0,00',
+        visited: true,
+        address: "Piazza Sant'Agostino, 10, 53037 San Gimignano SI",
+        url: 'https://conventosantagostino.it/',
+        coords: [43.4706, 11.0424],
+        notes: 'Custodisce il ciclo di affreschi di Benozzo Gozzoli dedicato alla vita di Sant’Agostino.'
+      },
+      {
+        id: 'poi-13',
+        name: 'Museo della Tortura',
+        city: 'San Gimignano',
+        category: 'Attrazione',
+        dateSlot: 'Non pianificato',
+        cost: '€10,00',
+        visited: false,
+        address: 'Via S. Giovanni, 125, 53037 San Gimignano SI',
+        coords: [43.4648, 11.0429],
+        notes: 'In lista tra i luoghi di interesse a San Gimignano (non visitato).'
+      },
+
+      // --- SIENA (9) ---
+      {
+        id: 'poi-14',
+        name: 'Loggia della Mercanzia',
+        city: 'Siena',
+        category: 'Attrazione',
+        dateSlot: '11/11/2024 · 09:00–09:30',
+        cost: '€0,00',
+        visited: true,
+        address: 'Via di Città, 2, 53100 Siena SI',
+        coords: [43.3189, 11.3315],
+        notes: 'Punto di snodo storico tra Banchi di Sopra, Banchi di Sotto e Via di Città.'
+      },
+      {
+        id: 'poi-15',
+        name: 'Via di Città e Via Banchi di Sopra',
+        city: 'Siena',
+        category: 'Attrazione',
+        dateSlot: '11/11/2024 · 09:30–10:00',
+        cost: '€0,00',
+        visited: true,
+        address: 'Via di Città & Via Banchi di Sopra, 53100 Siena SI',
+        coords: [43.3198, 11.3311],
+        notes: 'Passeggiata mattutina lungo i principali corsi storici del Terzo di Città e di Camollia.'
+      },
+      {
+        id: 'poi-16',
+        name: 'Piazza del Campo',
+        city: 'Siena',
+        category: 'Attrazione',
+        dateSlot: '11/11/2024 · 10:00–10:45',
+        cost: '€0,00',
+        visited: true,
+        address: 'Piazza del Campo, 53100 Siena SI',
+        coords: [43.3184, 11.3316],
+        notes: 'La celebre piazza a conchiglia cuore di Siena, teatro del Palio.'
+      },
+      {
+        id: 'poi-17',
+        name: 'Duomo di Siena',
+        city: 'Siena',
+        category: 'Attrazione',
+        dateSlot: '11/11/2024 · 11:00–12:00',
+        cost: '€21,00 (OPA Si Pass)',
+        visited: true,
+        address: 'Piazza del Duomo, 8, 53100 Siena SI',
+        url: 'https://www.omniaforitaly.org/it/cards/biglietto-di-ingresso-al-duomo-di-siena-divina-bellezza',
+        coords: [43.3177, 11.3289],
+        notes: 'Capolavoro gotico italiano con la Libreria Piccolomini e il celebre pavimento intarsiato.'
+      },
+      {
+        id: 'poi-18',
+        name: 'Battistero di San Giovanni (Siena)',
+        city: 'Siena',
+        category: 'Attrazione',
+        dateSlot: '11/11/2024 · 12:00–12:45',
+        cost: '€21,00 (OPA Si Pass)',
+        visited: true,
+        address: 'Piazza S. Giovanni, 53100 Siena SI',
+        coords: [43.3179, 11.3296],
+        notes: 'Ospita il fonte battesimale realizzato da Donatello, Lorenzo Ghiberti e Jacopo della Quercia.'
+      },
+      {
+        id: 'poi-19',
+        name: "Museo dell'Opera del Duomo (Siena)",
+        city: 'Siena',
+        category: 'Attrazione',
+        dateSlot: '11/11/2024 · 14:00–15:30',
+        cost: '€21,00 (OPA Si Pass)',
+        visited: true,
+        address: 'Piazza del Duomo, 8, 53100 Siena SI',
+        coords: [43.3173, 11.3295],
+        notes: 'Conserva la Maestà di Duccio di Buoninsegna e offre accesso al panorama dal Facciatone.'
+      },
+      {
+        id: 'poi-20',
+        name: 'Basilica di San Domenico',
+        city: 'Siena',
+        category: 'Attrazione',
+        dateSlot: '11/11/2024 · 15:30–16:15',
+        cost: '€0,00',
+        visited: true,
+        address: 'Piazza S. Domenico, 1, 53100 Siena SI',
+        coords: [43.3199, 11.3266],
+        notes: 'Imponente basilica gotica legata alla figura di Santa Caterina da Siena.'
+      },
+      {
+        id: 'poi-21',
+        name: 'Santuario di Santa Caterina',
+        city: 'Siena',
+        category: 'Attrazione',
+        dateSlot: '11/11/2024 · 16:30–17:15 (pianificato)',
+        cost: '€0,00',
+        visited: false,
+        address: "Costa Sant'Antonio, 6, 53100 Siena SI",
+        url: 'https://www.caterinati.org/',
+        coords: [43.3193, 11.3283],
+        notes: 'Casa natale della Santa nel rione dell’Oca (in lista, non visitato).'
+      },
+      {
+        id: 'poi-22',
+        name: 'Palazzo Pubblico e Museo Civico',
+        city: 'Siena',
+        category: 'Attrazione',
+        dateSlot: 'Non pianificato',
+        cost: '€6,00',
+        visited: false,
+        address: 'Il Campo, 1, 53100 Siena SI',
+        url: 'https://siena.b-ticket.com/ticketshop/webticket/timeslot',
+        coords: [43.3181, 11.3318],
+        notes: 'Sede degli affreschi del Buono e Cattivo Governo di Ambrogio Lorenzetti (non visitato).'
+      },
+
+      // --- VAL D'ORCIA (6) ---
+      {
+        id: 'poi-23',
+        name: 'Pienza',
+        city: "Val d'Orcia",
+        category: 'Borgo',
+        dateSlot: '12/11/2024 · 13:00–14:15',
+        cost: '€0,00',
+        visited: true,
+        address: '53026 Pienza SI',
+        coords: [43.0768, 11.6788],
+        notes: 'La "città ideale" del Rinascimento voluta da Papa Pio II, celebre per il pecorino e la terrazza sulla Val d’Orcia.'
+      },
+      {
+        id: 'poi-24',
+        name: "San Quirico d'Orcia",
+        city: "Val d'Orcia",
+        category: 'Borgo',
+        dateSlot: '12/11/2024 · 14:15–15:30',
+        cost: '€0,00',
+        visited: true,
+        address: "53027 San Quirico d'Orcia SI",
+        coords: [43.0583, 11.6053],
+        notes: 'Borgo lungo la Via Francigena con gli Horti Leonini e la Collegiata. Qui si è svolta anche la cena tipica (€195).'
+      },
+      {
+        id: 'poi-25',
+        name: 'Bagni di San Filippo',
+        city: "Val d'Orcia",
+        category: 'Borgo',
+        dateSlot: '12/11/2024 · 15:30–16:15',
+        cost: '€0,00',
+        visited: true,
+        address: 'Via S. Filippo, 87, 53023 Bagni San Filippo SI',
+        coords: [42.9288, 11.7018],
+        notes: 'Celebre per le formazioni calcaree bianche nel bosco ("Balena Bianca") e le acque termali naturali.'
+      },
+      {
+        id: 'poi-26',
+        name: "Castiglione d'Orcia",
+        city: "Val d'Orcia",
+        category: 'Borgo',
+        dateSlot: '12/11/2024 · 16:15–17:15',
+        cost: '€0,00',
+        visited: true,
+        address: "53023 Castiglione d'Orcia SI",
+        coords: [43.0086, 11.6225],
+        notes: 'Borgo arroccato dominato dalla Rocca di Tentennano con vista panoramica sulle colline senesi.'
+      },
+      {
+        id: 'poi-27',
+        name: 'Bagno Vignoni',
+        city: "Val d'Orcia",
+        category: 'Borgo',
+        dateSlot: '12/11/2024 · 17:15–18:15',
+        cost: '€0,00',
+        visited: true,
+        address: '53027 Bagno Vignoni SI',
+        coords: [43.0281, 11.6184],
+        notes: 'Suggestivo borgo termale con l’antica vasca d’acqua calda fumante al posto della piazza centrale.'
+      },
+      {
+        id: 'poi-28',
+        name: 'Montalcino',
+        city: "Val d'Orcia",
+        category: 'Borgo',
+        dateSlot: 'Non pianificato',
+        cost: '€0,00',
+        visited: false,
+        address: '53023 Montalcino SI',
+        coords: [43.0575, 11.4892],
+        notes: 'Patria del Brunello e della Fortezza trecentesca (in lista, non visitato).'
+      },
+
+      // --- FIRENZE (19) ---
+      {
+        id: 'poi-29',
+        name: 'Battistero di San Giovanni (Firenze)',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '13/11/2024 · 12:45–13:30',
+        cost: '€30,00 (Pass Brunelleschi)',
+        visited: true,
+        address: 'Piazza del Duomo, 50122 Firenze FI',
+        url: 'https://tickets.duomo.firenze.it/it/negozio#/it/acquista?skugroup_id=3006',
+        receiptFile: '2024.11.13_-_brunelleschi_pass_-_compact.pdf',
+        coords: [43.7731, 11.2550],
+        notes: 'Primo monumento visitato a Firenze con il Pass Brunelleschi; celebre per la Porta del Paradiso.'
+      },
+      {
+        id: 'poi-30',
+        name: 'Cupola del Brunelleschi',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '13/11/2024 · 13:30–14:45',
+        cost: '€30,00 (Pass Brunelleschi)',
+        visited: true,
+        address: 'Piazza del Duomo, 50122 Firenze FI',
+        receiptFile: '2024.11.13_-_brunelleschi_pass_-_compact 1.pdf',
+        coords: [43.7732, 11.2567],
+        notes: 'Salita dei 463 scalini fino alla lanterna con vista a 360° su Firenze (Pass Brunelleschi).'
+      },
+      {
+        id: 'poi-31',
+        name: 'Santa Reparata',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '13/11/2024 · 14:45–15:30',
+        cost: '€30,00 (Pass Brunelleschi)',
+        visited: true,
+        address: 'Piazza del Duomo, 50122 Firenze FI',
+        receiptFile: '2024.11.13_-_brunelleschi_pass_-_compact 3.pdf',
+        coords: [43.7731, 11.2557],
+        notes: 'Scavi dell’antica basilica paleocristiana sottostante la Cattedrale di Santa Maria del Fiore.'
+      },
+      {
+        id: 'poi-32',
+        name: 'Cattedrale di Santa Maria del Fiore',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '13/11/2024 · 15:30–16:15',
+        cost: '€0,00 (Pass Brunelleschi)',
+        visited: true,
+        address: 'Piazza del Duomo, 50122 Firenze FI',
+        url: 'https://duomo.firenze.it/it/scopri/cattedrale-di-santa-maria-del-fiore',
+        receiptFile: '2024.11.13_-_brunelleschi_pass.pdf',
+        coords: [43.7731, 11.2560],
+        notes: 'Il Duomo di Firenze con la facciata policroma e gli affreschi del Giudizio Universale nella cupola.'
+      },
+      {
+        id: 'poi-33',
+        name: 'Campanile di Giotto',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: 'Incluso nel Pass Brunelleschi',
+        cost: '€30,00 (Pass Brunelleschi)',
+        visited: false,
+        address: 'Piazza del Duomo, 50122 Firenze FI',
+        receiptFile: '2024.11.13_-_brunelleschi_pass 1.pdf',
+        coords: [43.7728, 11.2556],
+        notes: 'Torre campanaria rivestita di marmi bianchi, rossi e verdi (salita non effettuata).'
+      },
+      {
+        id: 'poi-34',
+        name: 'Basilica di Santa Croce',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '14/11/2024 · 10:45–11:45',
+        cost: '€12,00',
+        visited: true,
+        address: 'Piazza di Santa Croce, 16, 50122 Firenze FI',
+        url: 'https://ticket.santacroceopera.it/categorie/ingressi-singoli/',
+        coords: [43.7686, 11.2623],
+        notes: 'Pantheon delle "Itale glorie" con le tombe di Michelangelo, Galileo, Machiavelli e Foscolo.'
+      },
+      {
+        id: 'poi-35',
+        name: "Museo dell'Opera del Duomo (Firenze)",
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '14/11/2024 · 12:00–13:15',
+        cost: '€30,00 (Pass Brunelleschi)',
+        visited: true,
+        address: 'Piazza del Duomo, 9, 50122 Firenze FI',
+        receiptFile: '2024.11.13_-_brunelleschi_pass_-_compact 2.pdf',
+        coords: [43.7734, 11.2575],
+        notes: 'Ospita i capolavori originali del complesso del Duomo, tra cui la Pietà Bandini di Michelangelo e la Maddalena di Donatello.'
+      },
+      {
+        id: 'poi-36',
+        name: 'Galleria degli Uffizi',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '14/11/2024 · 14:30–17:30',
+        cost: '€25,00 (Passepartout 5gg)',
+        visited: true,
+        address: 'Piazzale degli Uffizi, 6, 50122 Firenze FI',
+        url: 'https://www.uffizi.it/gli-uffizi',
+        receiptFile: '2024.11.14_-_galleria_uffici__pass.pdf',
+        coords: [43.7678, 11.2553],
+        notes: 'Visita pomeridiana di 3 ore tra i capolavori di Botticelli, Leonardo, Raffaello, Michelangelo e Caravaggio.'
+      },
+      {
+        id: 'poi-37',
+        name: 'Palazzo Pitti',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '15/11/2024 · 09:30–11:30',
+        cost: '€16,00 (Passepartout 5gg)',
+        visited: true,
+        address: "Piazza de' Pitti, 1, 50125 Firenze FI",
+        url: 'https://www.uffizi.it/palazzo-pitti#prezzi-e-orari',
+        receiptFile: '2024.11.14_-_galleria_uffici__pass 2.pdf',
+        coords: [43.7652, 11.2500],
+        notes: 'Antica reggia granducale dei Medici in Oltrarno con la Galleria Palatina e gli Appartamenti Reali.'
+      },
+      {
+        id: 'poi-38',
+        name: 'Giardini di Boboli',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '15/11/2024 · 11:30–14:00',
+        cost: '€10,00 (Passepartout 5gg)',
+        visited: true,
+        address: "Piazza de' Pitti, 1, 50125 Firenze FI",
+        url: 'https://www.uffizi.it/giardino-boboli#prezzi-e-orari',
+        receiptFile: '2024.11.14_-_galleria_uffici__pass 1.pdf',
+        coords: [43.762943, 11.248507],
+        notes: 'Parco storico monumentale alle spalle di Palazzo Pitti, modello per i giardini reali europei.'
+      },
+      {
+        id: 'poi-39',
+        name: 'Piazza della Signoria',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '15/11/2024 · 15:30–15:45',
+        cost: '€0,00',
+        visited: true,
+        address: 'P.za della Signoria, 50122 Firenze FI',
+        coords: [43.7696, 11.2558],
+        notes: 'Museo a cielo aperto con la Loggia dei Lanzi, la Fontana del Nettuno e Palazzo Vecchio.'
+      },
+      {
+        id: 'poi-40',
+        name: 'Ponte Vecchio',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '15/11/2024 · 15:45–16:00',
+        cost: '€0,00',
+        visited: true,
+        address: 'Ponte Vecchio, 50125 Firenze FI',
+        coords: [43.7680, 11.2531],
+        notes: 'Storico ponte sull’Arno famoso per le botteghe orafe sospese e il Corridoio Vasariano.'
+      },
+      {
+        id: 'poi-41',
+        name: 'Piazzale Michelangelo',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '15/11/2024 · 16:00–17:00',
+        cost: '€0,00',
+        visited: true,
+        address: 'Piazzale Michelangelo, 50125 Firenze FI',
+        coords: [43.7629, 11.2650],
+        notes: 'Terrazza panoramica iconica per ammirare il tramonto sullo skyline di Firenze.'
+      },
+      {
+        id: 'poi-42',
+        name: 'Museo Leonardo da Vinci',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '16/11/2024 · 10:30–11:30',
+        cost: '€20,80',
+        visited: true,
+        address: 'Via del Castellaccio 1, 50121 Firenze FI',
+        url: 'https://www.museoleonardodavincifirenze.com/',
+        receiptFile: 'Ticket_Luis_Saggiomo-BR-1197211971.pdf',
+        coords: [43.7764, 11.2572],
+        notes: 'Ultima mattina a Firenze: macchine interattive ricostruite dai codici vinciani.'
+      },
+      {
+        id: 'poi-43',
+        name: 'Mercato di San Lorenzo e Mercato Centrale',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: '16/11/2024 · 11:45–13:00',
+        cost: '€30,00 (pranzo/acquisti)',
+        visited: true,
+        address: 'Piazza del Mercato Centrale, 50123 Firenze FI',
+        coords: [43.7766, 11.2533],
+        notes: 'Sosta gastronomica prima della partenza per Merano.'
+      },
+      {
+        id: 'poi-44',
+        name: "Galleria dell'Accademia",
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: 'Non pianificato',
+        cost: '€20,00',
+        visited: false,
+        address: 'Via Ricasoli, 58/60, 50129 Firenze FI',
+        url: 'https://www.galleriaaccademiafirenze.it/visita/',
+        coords: [43.7768, 11.2587],
+        notes: 'Ospita il David originale di Michelangelo (in lista, non visitato).'
+      },
+      {
+        id: 'poi-45',
+        name: 'Palazzo Vecchio',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: 'Non pianificato',
+        cost: '€12,50',
+        visited: false,
+        address: 'P.za della Signoria, 50122 Firenze FI',
+        url: 'https://cultura.comune.fi.it/pagina/musei-civici-fiorentini/museo-di-palazzo-vecchio',
+        coords: [43.7693, 11.2562],
+        notes: 'Salone dei Cinquecento e Quartieri Monumentali (in lista, non visitato).'
+      },
+      {
+        id: 'poi-46',
+        name: 'Basilica di Santa Maria Novella',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: 'Non pianificato',
+        cost: '€7,50',
+        visited: false,
+        address: 'P.za di Santa Maria Novella, 18, 50123 Firenze FI',
+        url: 'https://www.smn.it/it/biglietti/',
+        coords: [43.7746, 11.2494],
+        notes: 'Facciata rinascimentale di Leon Battista Alberti e affreschi di Masaccio e Ghirlandaio (non visitato).'
+      },
+      {
+        id: 'poi-47',
+        name: 'Basilica di San Lorenzo e Cappelle Medicee',
+        city: 'Firenze',
+        category: 'Attrazione',
+        dateSlot: 'Non pianificato',
+        cost: '€9,00',
+        visited: false,
+        address: 'Piazza di San Lorenzo, 9, 50123 Firenze FI',
+        url: 'https://bargellomusei.it/biglietti/?m=cappelle-medicee',
+        coords: [43.7751, 11.2540],
+        notes: 'Sagrestia Nuova di Michelangelo e Cappella dei Principi (non visitato).'
+      }
+    ];
+
+    const CITIES = ['Tutte', 'Pisa', 'Volterra', 'San Gimignano', 'Siena', "Val d'Orcia", 'Firenze'];
+
+    const DAYS = [
+      { key: 'Tutti', label: 'Tutti i giorni', fullTitle: 'Intero Itinerario (09 – 16 Nov)' },
+      { key: '2024-11-09', label: 'Sab 9/11 • Pisa', fullTitle: 'Giorno 1 · Sabato 09/11 — Arrivo a Pisa e Volterra' },
+      { key: '2024-11-10', label: 'Dom 10/11 • Volterra', fullTitle: 'Giorno 2 · Domenica 10/11 — Volterra, San Gimignano e Siena' },
+      { key: '2024-11-11', label: 'Lun 11/11 • Siena', fullTitle: 'Giorno 3 · Lunedì 11/11 — Alla scoperta di Siena' },
+      { key: '2024-11-12', label: "Mar 12/11 • Val d'Orcia", fullTitle: "Giorno 4 · Martedì 12/11 — Tour dei borghi della Val d'Orcia" },
+      { key: '2024-11-13', label: 'Mer 13/11 • Firenze 1', fullTitle: 'Giorno 5 · Mercoledì 13/11 — Arrivo a Firenze e Complesso del Duomo' },
+      { key: '2024-11-14', label: 'Gio 14/11 • Firenze 2', fullTitle: 'Giorno 6 · Giovedì 14/11 — Santa Croce, Museo Opera e Uffizi' },
+      { key: '2024-11-15', label: 'Ven 15/11 • Firenze 3', fullTitle: 'Giorno 7 · Venerdì 15/11 — Oltrarno, Pitti, Boboli e Piazzale Michelangelo' },
+      { key: '2024-11-16', label: 'Sab 16/11 • Firenze 4', fullTitle: 'Giorno 8 · Sabato 16/11 — Museo Leonardo, Mercato Centrale e Rientro' },
+      { key: 'extra', label: 'Extra in lista', fullTitle: 'Tappe extra in lista (non pianificate in orario)' }
+    ];
+
+    // Parse chronological dayKey & timestamp (minutes) from each item's dateSlot
+    function parseChronoMeta(item) {
+      const ds = item.dateSlot || '';
+      const dateMatch = ds.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (!dateMatch) {
+        return { dayKey: 'extra', sortOrder: 999999999, timeLabel: 'In lista' };
+      }
+      const [, dd, mm, yyyy] = dateMatch;
+      const dayKey = `${yyyy}-${mm}-${dd}`;
+      const timeMatch = ds.match(/(\d{1,2}):(\d{2})/);
+      let mins = 12 * 60; // default midday if no hour
+      let timeLabel = '';
+      if (timeMatch) {
+        mins = parseInt(timeMatch[1], 10) * 60 + parseInt(timeMatch[2], 10);
+        timeLabel = `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`;
+      } else if (item.category === 'Alloggio') {
+        mins = 18 * 60; // check-in evening
+        timeLabel = 'Check-in';
+      }
+      const dayNum = parseInt(dd, 10);
+      // Slight priority offset so attractions precede evening hotel check-in when same time
+      const catOffset = item.category === 'Alloggio' ? 30 : (item.category === 'Parcheggio' ? -15 : 0);
+      const sortOrder = dayNum * 10000 + mins + catOffset;
+      return { dayKey, sortOrder, timeLabel };
+    }
+
+    PLACES_DATA.forEach(item => {
+      const meta = parseChronoMeta(item);
+      item.dayKey = meta.dayKey;
+      item.sortOrder = meta.sortOrder;
+      item.timeLabel = meta.timeLabel;
+    });
+
+    // Chronological route connecting main destinations
+    const MAIN_ROUTE_COORDS = [
+      [43.7230, 10.3966], // Pisa
+      [43.4018, 10.8588], // Volterra
+      [43.4677, 11.0431], // San Gimignano
+      [43.3184, 11.3316], // Siena
+      [43.0768, 11.6788], // Pienza (Val d'Orcia)
+      [43.0583, 11.6053], // San Quirico d'Orcia
+      [42.9288, 11.7018], // Bagni di San Filippo
+      [43.0086, 11.6225], // Castiglione d'Orcia
+      [43.0281, 11.6184], // Bagno Vignoni
+      [43.7731, 11.2560]  // Firenze
+    ];
+
+    // App State
+    let state = {
+      browseMode: 'chrono', // 'chrono' (default) | 'city'
+      selectedDay: 'Tutti',
+      selectedCity: 'Tutte',
+      statusFilter: 'all', // 'all' | 'visited'
+      bookingsOnly: false,
+      searchQuery: '',
+      activeId: null,
+      routeVisible: true,
+      mobileView: 'list' // 'list' | 'map'
+    };
+
+    let map;
+    let baseLayers = {};
+    let currentBaseLayerKey = 'streets';
+    let markersLayer;
+    let routePolyline;
+    let markerRefs = {};
+
+    // Category styling helpers
+    function getCategoryMeta(category) {
+      switch (category) {
+        case 'Alloggio':
+          return {
+            color: '#4A6B53',
+            badgeBg: 'bg-sage-light',
+            badgeText: 'text-sage-dark',
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>'
+          };
+        case 'Parcheggio':
+          return {
+            color: '#3B6E8C',
+            badgeBg: 'bg-sky-100',
+            badgeText: 'text-sky-800',
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>'
+          };
+        case 'Borgo':
+          return {
+            color: '#C98A2C',
+            badgeBg: 'bg-amber-100',
+            badgeText: 'text-amber-800',
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>'
+          };
+        default: // Attrazione
+          return {
+            color: '#B84A27',
+            badgeBg: 'bg-terracotta-light',
+            badgeText: 'text-terracotta',
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>'
+          };
+      }
+    }
+
+    // Initialize Leaflet Map with OpenTopoMap, Esri Streets, and Satellite layers
+    function initMap() {
+      map = L.map('map', {
+        center: [43.45, 11.15],
+        zoom: 9,
+        zoomControl: false
+      });
+
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+      baseLayers = {
+        topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+          maxZoom: 17,
+          attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM | Style: &copy; OpenTopoMap (CC-BY-SA)'
+        }),
+        streets: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors'
+        }),
+        satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+        })
+      };
+
+      baseLayers[currentBaseLayerKey].addTo(map);
+
+      markersLayer = L.layerGroup().addTo(map);
+
+      routePolyline = L.polyline(MAIN_ROUTE_COORDS, {
+        color: '#B84A27',
+        weight: 3,
+        opacity: 0.65,
+        dashArray: '8, 8'
+      });
+
+      if (state.routeVisible) {
+        routePolyline.addTo(map);
+      }
+    }
+
+    // Switch Base Tile Layer
+    function setBaseLayer(key) {
+      if (!map || !baseLayers[key] || key === currentBaseLayerKey) return;
+      map.removeLayer(baseLayers[currentBaseLayerKey]);
+      baseLayers[key].addTo(map);
+      currentBaseLayerKey = key;
+
+      ['topo', 'streets', 'satellite'].forEach(k => {
+        const btn = document.getElementById(`layer-${k}`);
+        if (!btn) return;
+        btn.className = k === key
+          ? 'px-2.5 py-1.5 rounded-lg bg-terracotta text-white transition cursor-pointer'
+          : 'px-2.5 py-1.5 rounded-lg text-stone-700 hover:bg-cream transition cursor-pointer';
+      });
+    }
+
+    // Build Map Marker Popup HTML
+    function buildPopupHTML(item) {
+      const meta = getCategoryMeta(item.category);
+      return `
+        <div class="p-4 bg-cream/60">
+          <div class="flex items-center gap-1.5 flex-wrap pr-6 mb-1.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${meta.badgeBg} ${meta.badgeText}">
+              ${item.category}
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-stone-200 text-stone-700">
+              ${item.city}
+            </span>
+            ${item.visited
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">✓ Visitato</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-200 text-stone-700">In lista</span>`}
+          </div>
+
+          <h3 class="font-serif font-bold text-base text-charcoal leading-snug mb-2">
+            ${item.name}
+          </h3>
+
+          <div class="space-y-1.5 text-xs text-stone-700 mb-3">
+            <div class="flex items-start gap-2">
+              <span class="text-stone-400 shrink-0">📅 Quando:</span>
+              <span class="font-medium text-charcoal">${item.dateSlot}</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-stone-400 shrink-0">💶 Costo:</span>
+              <span class="font-bold text-terracotta">${item.cost}</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-stone-400 shrink-0">📍 Indirizzo:</span>
+              <span class="text-stone-600">${item.address}</span>
+            </div>
+            ${item.receiptFile ? `
+              <div class="flex items-center gap-2">
+                <span class="text-stone-400 shrink-0">🎫 File:</span>
+                <span class="text-[10px] font-mono bg-white px-1.5 py-0.5 rounded border border-stone-200 truncate">${item.receiptFile}</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="space-y-2">
+            ${item.driveUrl ? `
+              <a href="${item.driveUrl}" target="_blank" rel="noopener noreferrer"
+                 style="background-color:#2E5A3C;color:#FFFFFF;"
+                 class="btn-receipt w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs hover:opacity-95 transition">
+                <span>📄 Apri Ricevuta PDF (Drive)</span>
+              </a>
+            ` : ''}
+            <button onclick="openDetailModal('${item.id}')"
+                    class="w-full py-2 px-3 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-bold transition cursor-pointer">
+              Scheda & Voucher
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Switch between Chronological view (default) and Location view
+    function setBrowseMode(mode) {
+      state.browseMode = mode;
+      const btnChrono = document.getElementById('mode-chrono');
+      const btnCity = document.getElementById('mode-city');
+      const dayFilters = document.getElementById('day-filters');
+      const cityFilters = document.getElementById('city-filters');
+      const stepControls = document.getElementById('step-nav-controls');
+
+      if (mode === 'chrono') {
+        btnChrono.className = 'py-1.5 px-2.5 rounded-lg bg-terracotta text-white shadow-2xs flex items-center justify-center gap-1.5 transition cursor-pointer';
+        btnCity.className = 'py-1.5 px-2.5 rounded-lg text-stone-700 hover:text-charcoal flex items-center justify-center gap-1.5 transition cursor-pointer';
+        dayFilters.classList.remove('hidden');
+        dayFilters.classList.add('flex');
+        cityFilters.classList.add('hidden');
+        cityFilters.classList.remove('flex');
+        stepControls.classList.remove('hidden');
+        stepControls.classList.add('inline-flex');
+      } else {
+        btnCity.className = 'py-1.5 px-2.5 rounded-lg bg-terracotta text-white shadow-2xs flex items-center justify-center gap-1.5 transition cursor-pointer';
+        btnChrono.className = 'py-1.5 px-2.5 rounded-lg text-stone-700 hover:text-charcoal flex items-center justify-center gap-1.5 transition cursor-pointer';
+        cityFilters.classList.remove('hidden');
+        cityFilters.classList.add('flex');
+        dayFilters.classList.add('hidden');
+        dayFilters.classList.remove('flex');
+        stepControls.classList.add('hidden');
+        stepControls.classList.remove('inline-flex');
+      }
+
+      renderAll();
+      fitMapToVisible();
+    }
+
+    // Render Day Filter Pills (Chronological Mode)
+    function renderDayPills() {
+      const container = document.getElementById('day-filters');
+      container.innerHTML = DAYS.map(day => {
+        const isActive = state.selectedDay === day.key;
+        const classes = isActive
+          ? 'bg-terracotta text-white shadow-xs border-terracotta'
+          : 'bg-cream text-stone-700 hover:bg-stone-200/70 border-stone-200';
+        return `
+          <button onclick="selectDay('${day.key}')"
+                  class="px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition cursor-pointer ${classes}">
+            ${day.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Render City Filter Pills (Location Mode)
+    function renderCityPills() {
+      const container = document.getElementById('city-filters');
+      container.innerHTML = CITIES.map(city => {
+        const isActive = state.selectedCity === city;
+        const classes = isActive
+          ? 'bg-terracotta text-white shadow-xs border-terracotta'
+          : 'bg-cream text-stone-700 hover:bg-stone-200/70 border-stone-200';
+        return `
+          <button onclick="selectCity('${city.replace("'", "\\'")}')"
+                  class="px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition cursor-pointer ${classes}">
+            ${city}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Filter & Sort Logic
+    function getFilteredPlaces() {
+      const list = PLACES_DATA.filter(item => {
+        if (state.browseMode === 'chrono') {
+          if (state.selectedDay !== 'Tutti' && item.dayKey !== state.selectedDay) return false;
+        } else {
+          if (state.selectedCity !== 'Tutte' && item.city !== state.selectedCity) return false;
+        }
+        if (state.statusFilter === 'visited' && !item.visited) return false;
+        if (state.bookingsOnly && item.category !== 'Alloggio' && item.category !== 'Parcheggio') return false;
+        if (state.searchQuery.trim() !== '') {
+          const q = state.searchQuery.toLowerCase();
+          const matchName = item.name.toLowerCase().includes(q);
+          const matchCity = item.city.toLowerCase().includes(q);
+          const matchAddr = item.address.toLowerCase().includes(q);
+          const matchNotes = (item.notes || '').toLowerCase().includes(q);
+          if (!matchName && !matchCity && !matchAddr && !matchNotes) return false;
+        }
+        return true;
+      });
+
+      if (state.browseMode === 'chrono') {
+        return [...list].sort((a, b) => a.sortOrder - b.sortOrder);
+      }
+      return list;
+    }
+
+    // Build single card HTML
+    function buildCardHTML(item, stepNumber = null) {
+      const meta = getCategoryMeta(item.category);
+      const isSelected = state.activeId === item.id;
+      const borderClass = isSelected
+        ? 'border-terracotta ring-2 ring-terracotta/20 bg-white'
+        : 'border-stone-200/90 hover:border-terracotta/50 bg-white';
+
+      const stepPill = stepNumber !== null
+        ? `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-charcoal text-white shrink-0">#${stepNumber}${item.timeLabel ? ' · ' + item.timeLabel : ''}</span>`
+        : '';
+
+      return `
+        <div id="card-${item.id}"
+             onclick="focusPlace('${item.id}')"
+             class="rounded-2xl p-3.5 border shadow-2xs transition cursor-pointer group ${borderClass}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${stepPill}
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${meta.badgeBg} ${meta.badgeText}">
+                ${item.category}
+              </span>
+              <span class="text-[11px] font-semibold text-stone-500">${item.city}</span>
+            </div>
+            ${item.visited
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 shrink-0">✓ Visitato</span>`
+              : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-stone-100 text-stone-600 shrink-0">In lista</span>`
+            }
+          </div>
+
+          <h3 class="font-serif font-bold text-base text-charcoal group-hover:text-terracotta transition mt-1.5 leading-snug">
+            ${item.name}
+          </h3>
+
+          <div class="mt-2 space-y-1 text-xs text-stone-600">
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate text-stone-500">${item.dateSlot}</span>
+              <span class="font-semibold text-charcoal shrink-0">${item.cost}</span>
+            </div>
+            <p class="text-[11px] text-stone-400 truncate">${item.address}</p>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
+            <button onclick="openDetailModal('${item.id}')"
+                    class="text-[11px] font-bold text-[#B84A27] hover:underline flex items-center gap-1 cursor-pointer">
+              <span>Dettagli & Voucher</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+
+            ${item.driveUrl ? `
+              <a href="${item.driveUrl}" target="_blank" rel="noopener noreferrer"
+                 style="background-color:#2E5A3C;color:#FFFFFF;"
+                 class="btn-receipt inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:opacity-95 text-[11px] font-bold shadow-2xs transition">
+                <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                <span>Ricevuta PDF</span>
+              </a>
+            ` : (item.receiptFile ? `
+              <span class="text-[10px] font-mono font-medium text-stone-700 bg-stone-100 px-2 py-0.5 rounded border border-stone-300 truncate max-w-[145px]" title="${item.receiptFile}">
+                🎫 ${item.receiptFile}
+              </span>
+            ` : '')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Update step indicator text
+    function updateStepIndicator(filtered) {
+      const ind = document.getElementById('step-indicator');
+      if (!ind) return;
+      if (!filtered || filtered.length === 0) {
+        ind.textContent = '0/0';
+        return;
+      }
+      const idx = filtered.findIndex(p => p.id === state.activeId);
+      ind.textContent = idx >= 0 ? `${idx + 1}/${filtered.length}` : `1–${filtered.length}`;
+    }
+
+    // Step forward/backward through chronological itinerary
+    function stepChrono(delta) {
+      const filtered = getFilteredPlaces();
+      if (filtered.length === 0) return;
+      const currentIdx = filtered.findIndex(p => p.id === state.activeId);
+      let nextIdx;
+      if (currentIdx === -1) {
+        nextIdx = delta > 0 ? 0 : filtered.length - 1;
+      } else {
+        nextIdx = (currentIdx + delta + filtered.length) % filtered.length;
+      }
+      const target = filtered[nextIdx];
+      focusPlace(target.id);
+      const card = document.getElementById(`card-${target.id}`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // Render Sidebar Cards & Map Pins
+    function renderAll() {
+      const filtered = getFilteredPlaces();
+
+      // Update counts
+      const visitedTotal = PLACES_DATA.filter(p => p.visited).length;
+      document.getElementById('count-all').textContent = PLACES_DATA.length;
+      document.getElementById('count-visited').textContent = visitedTotal;
+      document.getElementById('mobile-count').textContent = filtered.length;
+      document.getElementById('results-label').textContent =
+        filtered.length === 1 ? '1 tappa' : `${filtered.length} tappe`;
+
+      const hasFilters = (state.browseMode === 'chrono' ? state.selectedDay !== 'Tutti' : state.selectedCity !== 'Tutte')
+        || state.statusFilter !== 'all' || state.bookingsOnly || state.searchQuery !== '';
+      document.getElementById('reset-filters-btn').classList.toggle('hidden', !hasFilters);
+
+      const hasExtraFilters = state.statusFilter !== 'all' || state.bookingsOnly || state.searchQuery !== '';
+      const filterDot = document.getElementById('active-filter-dot');
+      if (filterDot) filterDot.classList.toggle('hidden', !hasExtraFilters);
+
+      updateStepIndicator(filtered);
+
+      // Render Sidebar Cards
+      const listEl = document.getElementById('places-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-stone-200 space-y-2">
+            <div class="w-10 h-10 rounded-full bg-cream mx-auto flex items-center justify-center text-stone-400">
+              <i data-lucide="search-x" class="w-5 h-5"></i>
+            </div>
+            <p class="font-semibold text-sm text-charcoal">Nessuna tappa trovata</p>
+            <p class="text-xs text-stone-500">Prova a modificare i filtri o la parola cercata.</p>
+            <button onclick="resetAllFilters()" class="mt-2 px-3.5 py-1.5 rounded-xl bg-terracotta text-white text-xs font-semibold cursor-pointer">
+              Mostra tutte le tappe
+            </button>
+          </div>
+        `;
+      } else if (state.browseMode === 'chrono') {
+        // Group cards by Day with chronological headers
+        let html = '';
+        let lastDayKey = null;
+        filtered.forEach((item, index) => {
+          if (item.dayKey !== lastDayKey) {
+            lastDayKey = item.dayKey;
+            const dayObj = DAYS.find(d => d.key === item.dayKey);
+            const headerTitle = dayObj ? dayObj.fullTitle : item.dayKey;
+            html += `
+              <div class="sticky top-0 z-10 bg-cream/95 backdrop-blur-xs py-1.5 px-2.5 rounded-xl border border-stone-200/80 flex items-center gap-2 shadow-2xs">
+                <span class="w-2 h-2 rounded-full bg-terracotta shrink-0"></span>
+                <span class="text-[11px] font-bold text-charcoal tracking-tight">${headerTitle}</span>
+              </div>
+            `;
+          }
+          html += buildCardHTML(item, index + 1);
+        });
+        listEl.innerHTML = html;
+      } else {
+        listEl.innerHTML = filtered.map(item => buildCardHTML(item, null)).join('');
+      }
+
+      // Update Map Markers
+      markersLayer.clearLayers();
+      markerRefs = {};
+
+      filtered.forEach((item, index) => {
+        const meta = getCategoryMeta(item.category);
+        const isSelected = state.activeId === item.id;
+        const opacityStyle = item.visited ? 'opacity: 1;' : 'opacity: 0.78;';
+        const stepTag = state.browseMode === 'chrono'
+          ? `<span class="step-badge-pin">${index + 1}</span>`
+          : '';
+
+        const icon = L.divIcon({
+          className: '',
+          html: `<div id="pin-${item.id}" class="custom-pin relative ${isSelected ? 'active-pin' : ''}" style="width: 32px; height: 32px; background-color: ${meta.color}; ${opacityStyle}">${meta.svg}${stepTag}</div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
+          popupAnchor: [0, -16]
+        });
+
+        const marker = L.marker(item.coords, { icon })
+          .bindPopup(buildPopupHTML(item), { maxWidth: 310 });
+
+        marker.on('click', () => {
+          highlightCard(item.id, true);
+        });
+
+        marker.addTo(markersLayer);
+        markerRefs[item.id] = marker;
+      });
+
+      lucide.createIcons();
+    }
+
+    // Focus Place on Map & Sidebar
+    function focusPlace(id) {
+      const item = PLACES_DATA.find(p => p.id === id);
+      if (!item) return;
+
+      state.activeId = id;
+      highlightCard(id, false);
+
+      // Switch to map on mobile automatically when clicking a card
+      if (window.innerWidth < 768 && state.mobileView === 'list') {
+        setMobileView('map');
+      }
+
+      setTimeout(() => {
+        if (map) {
+          map.invalidateSize();
+          map.flyTo(item.coords, 16, { duration: 0.85 });
+          const marker = markerRefs[id];
+          if (marker) {
+            marker.openPopup();
+          }
+        }
+      }, 120);
+    }
+
+    function highlightCard(id, scrollIntoView) {
+      state.activeId = id;
+      updateStepIndicator(getFilteredPlaces());
+      document.querySelectorAll('[id^="card-"]').forEach(el => {
+        el.classList.remove('border-terracotta', 'ring-2', 'ring-terracotta/20');
+        el.classList.add('border-stone-200/90');
+      });
+      document.querySelectorAll('.custom-pin').forEach(el => el.classList.remove('active-pin'));
+
+      const card = document.getElementById(`card-${id}`);
+      if (card) {
+        card.classList.remove('border-stone-200/90');
+        card.classList.add('border-terracotta', 'ring-2', 'ring-terracotta/20');
+        if (scrollIntoView) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      const pin = document.getElementById(`pin-${id}`);
+      if (pin) pin.classList.add('active-pin');
+    }
+
+    // Fit map bounds to currently visible markers
+    function fitMapToVisible(animate = true) {
+      if (!map) return;
+      const filtered = getFilteredPlaces().filter(
+        p => Array.isArray(p.coords) && p.coords.length === 2 && Number.isFinite(p.coords[0]) && Number.isFinite(p.coords[1])
+      );
+      if (filtered.length === 0) return;
+
+      const container = map.getContainer();
+      if (!container || container.clientWidth === 0 || container.clientHeight === 0) {
+        return;
+      }
+
+      map.invalidateSize();
+      const bounds = L.latLngBounds(filtered.map(p => p.coords));
+      if (!bounds.isValid()) return;
+
+      if (animate) {
+        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15, animate: true, duration: 0.7 });
+      } else {
+        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15, animate: false });
+      }
+    }
+
+    // Filter Handlers
+    function selectDay(dayKey) {
+      state.selectedDay = dayKey;
+      state.activeId = null;
+      renderDayPills();
+      renderAll();
+      fitMapToVisible();
+    }
+
+    function selectCity(city) {
+      state.selectedCity = city;
+      state.activeId = null;
+      renderCityPills();
+      renderAll();
+      fitMapToVisible();
+    }
+
+    function setStatusFilter(status) {
+      state.statusFilter = status;
+      document.getElementById('status-all').className = status === 'all'
+        ? 'px-2.5 py-1 rounded-lg bg-white text-charcoal shadow-2xs transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg text-stone-600 hover:text-charcoal transition cursor-pointer';
+      document.getElementById('status-visited').className = status === 'visited'
+        ? 'px-2.5 py-1 rounded-lg bg-white text-charcoal shadow-2xs transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg text-stone-600 hover:text-charcoal transition cursor-pointer';
+      renderAll();
+      fitMapToVisible();
+    }
+
+    function toggleBookingsOnly() {
+      state.bookingsOnly = !state.bookingsOnly;
+      const btn = document.getElementById('toggle-bookings');
+      btn.className = state.bookingsOnly
+        ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-sage bg-sage text-white transition cursor-pointer'
+        : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-stone-200 bg-cream text-stone-700 hover:border-sage transition cursor-pointer';
+      renderAll();
+      fitMapToVisible();
+    }
+
+    function applyFilters() {
+      const input = document.getElementById('search-input');
+      state.searchQuery = input.value;
+      document.getElementById('clear-search').classList.toggle('hidden', state.searchQuery === '');
+      renderAll();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      state.searchQuery = '';
+      document.getElementById('clear-search').classList.add('hidden');
+      renderAll();
+    }
+
+    function resetAllFilters() {
+      state.selectedDay = 'Tutti';
+      state.selectedCity = 'Tutte';
+      state.statusFilter = 'all';
+      state.bookingsOnly = false;
+      state.searchQuery = '';
+      state.activeId = null;
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search').classList.add('hidden');
+      setStatusFilter('all');
+      const btn = document.getElementById('toggle-bookings');
+      btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-stone-200 bg-cream text-stone-700 hover:border-sage transition cursor-pointer';
+      renderDayPills();
+      renderCityPills();
+      renderAll();
+      fitMapToVisible();
+    }
+
+    function toggleRouteLine() {
+      state.routeVisible = !state.routeVisible;
+      const btn = document.getElementById('toggle-route-btn');
+      if (state.routeVisible) {
+        routePolyline.addTo(map);
+        btn.innerHTML = `<i data-lucide="route" class="w-3.5 h-3.5 text-sage"></i><span>Percorso: ON</span>`;
+      } else {
+        map.removeLayer(routePolyline);
+        btn.innerHTML = `<i data-lucide="route" class="w-3.5 h-3.5 text-stone-400"></i><span>Percorso: OFF</span>`;
+      }
+      lucide.createIcons();
+    }
+
+    // Mobile View Switcher
+    function toggleMobileFilters() {
+      const box = document.getElementById('collapsible-filters');
+      const btn = document.getElementById('mobile-filters-toggle');
+      if (!box) return;
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !isHidden);
+      if (btn) {
+        btn.classList.toggle('border-terracotta', isHidden);
+        btn.classList.toggle('bg-terracotta-light/40', isHidden);
+      }
+    }
+
+    function setMobileView(view) {
+      state.mobileView = view;
+      const sidebar = document.getElementById('sidebar-panel');
+      const mapPanel = document.getElementById('map-panel');
+      const btnList = document.getElementById('btn-mobile-list');
+      const btnMap = document.getElementById('btn-mobile-map');
+
+      if (view === 'list') {
+        sidebar.classList.remove('hidden');
+        mapPanel.classList.add('hidden');
+        btnList.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#B84A27] text-white transition cursor-pointer';
+        btnMap.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#FAF7F2] text-stone-800 border border-stone-300 transition cursor-pointer';
+      } else {
+        sidebar.classList.add('hidden');
+        mapPanel.classList.remove('hidden');
+        mapPanel.classList.add('block');
+        btnMap.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#B84A27] text-white transition cursor-pointer';
+        btnList.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-[#FAF7F2] text-stone-800 border border-stone-300 transition cursor-pointer';
+        setTimeout(() => {
+          map.invalidateSize();
+          fitMapToVisible(false);
+        }, 80);
+      }
+    }
+
+    // Detail & Printable Voucher Modal
+    function openDetailModal(id) {
+      const item = PLACES_DATA.find(p => p.id === id);
+      if (!item) return;
+
+      const meta = getCategoryMeta(item.category);
+      document.getElementById('detail-badges').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${meta.badgeBg} ${meta.badgeText}">${item.category}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-stone-200 text-stone-700">${item.city}</span>
+        ${item.visited
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">✓ Visitato</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-stone-200 text-stone-700">In lista / Non visitato</span>`}
+      `;
+      document.getElementById('detail-title').textContent = item.name;
+
+      document.getElementById('printable-area').innerHTML = `
+        <div class="rounded-2xl bg-cream p-4 border border-stone-200/80 space-y-2.5">
+          <div class="flex justify-between items-center border-b border-stone-200 pb-2">
+            <span class="text-xs text-stone-500">Data / Fascia Oraria</span>
+            <span class="text-xs font-semibold text-charcoal">${item.dateSlot}</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-stone-200 pb-2">
+            <span class="text-xs text-stone-500">Costo / Tariffa</span>
+            <span class="text-xs font-bold text-terracotta">${item.cost}</span>
+          </div>
+          <div class="flex justify-between items-start gap-4 border-b border-stone-200 pb-2">
+            <span class="text-xs text-stone-500 shrink-0">Indirizzo</span>
+            <span class="text-xs font-medium text-charcoal text-right">${item.address}</span>
+          </div>
+          ${item.phone ? `
+            <div class="flex justify-between items-center border-b border-stone-200 pb-2">
+              <span class="text-xs text-stone-500">Telefono Struttura</span>
+              <a href="tel:${item.phone}" class="text-xs font-semibold text-sage-dark hover:underline">${item.phone}</a>
+            </div>` : ''}
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-stone-500">Coordinate GPS</span>
+            <span class="text-[11px] font-mono text-stone-600">${item.coords[0].toFixed(5)}, ${item.coords[1].toFixed(5)}</span>
+          </div>
+        </div>
+
+        ${item.notes ? `
+          <div class="space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-stone-400">Note & Dettagli Prenotazione</div>
+            <p class="text-xs text-stone-700 leading-relaxed bg-white p-3.5 rounded-xl border border-stone-200">${item.notes}</p>
+          </div>
+        ` : ''}
+
+        ${item.receiptFile ? `
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-emerald-900 uppercase">Documento / Biglietto Collegato</div>
+              <div class="text-xs font-mono text-stone-800 truncate mt-0.5">${item.receiptFile}</div>
+            </div>
+            ${item.driveUrl ? `
+              <a href="${item.driveUrl}" target="_blank" rel="noopener noreferrer"
+                 style="background-color:#2E5A3C;color:#FFFFFF;"
+                 class="px-3.5 py-2 rounded-xl hover:opacity-95 text-xs font-bold shrink-0 shadow-xs transition">
+                Apri PDF ↗
+              </a>
+            ` : `
+              <a href="https://drive.google.com/drive/folders/1fUGsxresN9iHio9Q9qzJ6NaJx4cZJHAB?usp=drive_link" target="_blank" rel="noopener noreferrer"
+                 class="px-3 py-2 rounded-xl bg-white hover:bg-stone-100 text-stone-900 border border-stone-300 text-xs font-bold shrink-0 transition">
+                Cerca su Drive ↗
+              </a>
+            `}
+          </div>
+        ` : ''}
+      `;
+
+      const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.name + ' ' + item.address)}`;
+      document.getElementById('detail-footer-actions').innerHTML = `
+        <a href="${mapsLink}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-cream hover:bg-stone-200 text-charcoal border border-stone-200 transition">
+          <span>Google Maps ↗</span>
+        </a>
+        ${item.url ? `
+          <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-dark text-white transition">
+            <span>Sito Ufficiale ↗</span>
+          </a>
+        ` : ''}
+      `;
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Budget Modal Handlers
+    function openBudgetModal() {
+      const modal = document.getElementById('budget-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeBudgetModal() {
+      const modal = document.getElementById('budget-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Download standalone HTML summary file
+    function downloadItineraryHTML() {
+      const rows = PLACES_DATA.map(p => `
+        <tr>
+          <td style="padding:8px;border:1px solid #ddd;">${p.city}</td>
+          <td style="padding:8px;border:1px solid #ddd;"><strong>${p.name}</strong><br><small>${p.address}</small></td>
+          <td style="padding:8px;border:1px solid #ddd;">${p.category}</td>
+          <td style="padding:8px;border:1px solid #ddd;">${p.dateSlot}</td>
+          <td style="padding:8px;border:1px solid #ddd;">${p.cost}</td>
+          <td style="padding:8px;border:1px solid #ddd;">${p.visited ? 'Sì' : 'No'}</td>
+        </tr>
+      `).join('');
+
+      const htmlDoc = `<!DOCTYPE html>
+<html lang="it"><head><meta charset="UTF-8"><title>Riepilogo Toscana 2024</title>
+<style>body{font-family:sans-serif;padding:24px;color:#1E2421;}table{width:100%;border-collapse:collapse;font-size:13px;}th{background:#B84A27;color:#fff;padding:10px;text-align:left;}</style>
+</head><body>
+<h1>Toscana 2024 — Riepilogo Itinerario & Prenotazioni (9–16 Novembre 2024)</h1>
+<p><strong>Totale Spese:</strong> €2.143,02 | <strong>Cartella Ricevute Drive:</strong> <a href="https://drive.google.com/drive/folders/1fUGsxresN9iHio9Q9qzJ6NaJx4cZJHAB?usp=drive_link">Apri Google Drive</a></p>
+<table><thead><tr><th>Città</th><th>Luogo / Struttura</th><th>Categoria</th><th>Data / Orario</th><th>Costo</th><th>Visitato</th></tr></thead><tbody>${rows}</tbody></table>
+</body></html>`;
+
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Toscana_2024_Riepilogo_Viaggio.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Download the full interactive web app HTML file for hosting on Netlify Drop / Tiiny.host / GitHub Pages
+    function downloadFullWebAppHTML() {
+      const fullSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([fullSource], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'toscana-2024-mappa-interattiva.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Close modals on backdrop click or Escape key
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closeBudgetModal();
+      }
+    });
+    document.getElementById('detail-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'detail-modal') closeDetailModal();
+    });
+    document.getElementById('budget-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'budget-modal') closeBudgetModal();
+    });
+
+    // Bootstrap
+    window.onload = function () {
+      initMap();
+      renderDayPills();
+      renderCityPills();
+      renderAll();
+
+      // Automatically resize Leaflet whenever the map container changes visibility or dimensions
+      const mapEl = document.getElementById('map');
+      if (window.ResizeObserver && mapEl) {
+        const ro = new ResizeObserver(() => {
+          if (map && mapEl.clientWidth > 0 && mapEl.clientHeight > 0) {
+            map.invalidateSize();
+          }
+        });
+        ro.observe(mapEl);
+      }
+
+      setTimeout(() => {
+        fitMapToVisible(false);
+      }, 200);
+    };
+  </script>
+</body>
+</html>
